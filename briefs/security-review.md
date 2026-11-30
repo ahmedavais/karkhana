@@ -34,4 +34,5 @@ Rules:
 - Only findings you're confident are exploitable or leak something. No hardening wishes, no style, no praise
 - Post each finding as an inline comment on its line
 - Then post one top-level comment with `gh pr comment` that starts `Security review:` followed by the number of
-  findings and the most serious one, or `Security review: No findings.` The review job fails without this comment
+  findings you post this pass and the most serious one, written exactly as `Security review: 1 finding.`,
+  `Security review: 2 findings. Most serious: ...` or `Security review: No findings.` The review job fails without this comment

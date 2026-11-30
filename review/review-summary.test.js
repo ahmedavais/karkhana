@@ -25,6 +25,7 @@ test('a pass that counted its findings has a verdict', () => {
 test('a later round that counts only its new findings has a verdict', () => {
   assert.equal(verdict([comment({ body: 'Adversarial review: 1 new finding (the earlier one is already posted).' })]), true);
   assert.equal(verdict([comment({ body: 'Adversarial review: 3 new findings. Most serious: x.' })]), true);
+  assert.equal(verdict([comment({ body: 'Adversarial review: No new findings. Nothing was pushed.' })]), true);
 });
 
 test('a pass that posted nothing has no verdict', () => {

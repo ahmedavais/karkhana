@@ -46,6 +46,6 @@ Rules:
 - Only findings you're confident in. No style preferences, no praise, no summary of what the PR does
 - Post each finding as an inline comment on its line
 - Then post one top-level comment with `gh pr comment` that starts `Adversarial review:` followed by the number of
-  findings and the most serious one, such as `Adversarial review: 2 findings. Most serious: ...`, or
-  `Adversarial review: No findings.` End it with a last line `Reviewed <HEAD>`, the full HEAD hash from the prompt,
+  findings you post this round and the most serious one, written exactly as `Adversarial review: 1 finding.`,
+  `Adversarial review: 2 findings. Most serious: ...` or `Adversarial review: No findings.` End it with a last line `Reviewed <HEAD>`, the full HEAD hash from the prompt,
   so the next round knows where you stopped. The review job fails without this comment

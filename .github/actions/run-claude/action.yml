@@ -37,7 +37,7 @@ runs:
           echo "directory. karkhana's main branch is checked out in .karkhana: the shared workflows this project calls."
           echo 'PROMPT'
           echo 'claude_args<<CLAUDE_ARGS'
-          echo "--allowedTools \"Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api repos/$REPO/pulls/$PR/comments)\""
+          echo "--allowedTools \"Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api --paginate repos/$REPO/pulls/$PR/comments),Bash(git log:*),Bash(git diff:*)\""
           if [ -n "$MODEL" ]; then echo "--model $MODEL"; fi
           echo 'CLAUDE_ARGS'
           echo "since=$(date -u +%Y-%m-%dT%H:%M:%SZ)"

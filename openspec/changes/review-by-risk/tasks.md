@@ -57,7 +57,13 @@
   repeating it. After a push renaming the workflow, round two of both passes said "Round 2", posted no new inline
   finding, and the plant kept its single thread. The briefs read inline findings through
   `gh api repos/<repo>/pulls/<number>/comments`, which `run-claude` allows for that pull request only, since
-  `gh pr view --comments` shows summaries but not inline comments
+  `gh pr view --comments` shows summaries but not inline comments. #71's review then found three gaps: rounds and
+  repeats trusted any commenter, the listing stopped at 30 findings, and round three had no way to see a commit range.
+  The briefs now trust only `github-actions[bot]`, read with `gh api --paginate`, and may run `git log` and `git diff`.
+  Plant #73 (medium, one pass) then ran three rounds with a new bug per push: each round posted only the new bug,
+  named the earlier ones as already posted, and round three ended "This is round 3 with findings. Step back and
+  reconsider the approach before another round." The run log doesn't show Claude's own commands, so whether round
+  three read `git diff` rather than the whole diff is inferred from its findings, not seen
 
 ## Pull request body
 

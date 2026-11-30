@@ -11,6 +11,9 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
   `@main`. The README caller template uses opened, ready_for_review, and the review-requested label instead
 - `briefs/adversarial-review.md` is the review brief for every project. Keep it generic: a project's own
   conventions belong in its `AGENTS.md`
+- `.github/actions/run-claude` runs Claude on a pull request with one brief and model, retrying once on a transient
+  error. A reusable workflow calls it from the `.karkhana` checkout of main, since a relative path resolves in the
+  calling project's checkout, so like the brief a change reaches callers only once merged
 - karkhana is also a private npm package that projects install from GitHub. `eslint/structural-limits.js` holds the
   shared ESLint limits, and its tests lint snippets exactly at and one past each limit, so changing a limit means
   changing a test. Projects pin a commit in their lock file and take changes with

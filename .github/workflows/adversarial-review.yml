@@ -50,11 +50,29 @@ jobs:
           COMMITS="$(gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[] | "\(.author.login // "unknown") \(.committer.login // "unknown") \(.commit.verification.reason)"')"
           export FILES COMMITS
           node .karkhana/review/routine-update-cli.js
+      - id: rounds
+        if: steps.scope.outputs.routine != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PASS: Adversarial review
+          BOT: github-actions[bot]
+        run: |
+          rm -rf .karkhana-review && mkdir .karkhana-review
+          COMMENTS_FILE="$RUNNER_TEMP/earlier-reviews.json"
+          DIFF_FILE=".karkhana-review/since-previous-round.diff"
+          gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '.[]' | jq -s . > "$COMMENTS_FILE"
+          export COMMENTS_FILE DIFF_FILE
+          node .karkhana/review/review-rounds-cli.js
       - if: steps.scope.outputs.routine != 'true'
         uses: ./.karkhana/.github/actions/run-claude
         with:
           brief: briefs/adversarial-review.md
           pass: Adversarial review
+          context: |-
+            ROUND: ${{ steps.rounds.outputs.round }}
+            SINCE PREVIOUS ROUND: ${{ steps.rounds.outputs.diff || 'none, review the whole pull request' }}
           model: ${{ steps.tier.outputs.tier == 'high' && 'opus' || '' }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}

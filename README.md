@@ -57,9 +57,13 @@ Claude assumes there is a real problem and looks for it. It posts inline comment
 `Adversarial review:` with its count of findings, or `Adversarial review: No findings.` If no such comment appears
 after the run, the job fails, so a review that stopped early never looks like a clean one
 (`review/review-summary.js`). It only comments; it never blocks a merge on its own.
-It reads earlier reviews' comments and never posts a finding twice. Each `Adversarial review:` summary is a round:
-from round three on it reviews only the commits since the previous summary, and a third round with findings asks the
-author to step back and reconsider the approach.
+It reads earlier reviews' comments, trusting only `github-actions[bot]`, and never posts a finding twice. Each
+`Adversarial review:` summary is a round and ends with `Reviewed <commit>`. Before the pass, `review/review-rounds.js`
+counts the bot's summaries and, from round three on, the workflow writes the diff since the last reviewed commit to a
+file Claude reads, so the review sees only what changed since. A commit that's no longer in the history, as after a
+force push, falls back to the whole pull request. Claude gets no git commands: `git log` and `git diff` can write
+files with `--output`, and commit dates are whatever the author sets. A third round with findings asks the author to
+step back and reconsider the approach.
 A project can add `REVIEW.md` at its root, which the review reads after `AGENTS.md`: what failure looks like there
 ("for docs, it lies"), paths to skip, a cap on nits, and findings that kept coming back. Start one when the same
 finding comes up twice.

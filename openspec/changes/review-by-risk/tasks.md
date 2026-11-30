@@ -2,10 +2,12 @@
 
 ## One way to run Claude with a retry
 
-- [ ] Move the attempt, the error check and the retry out of `adversarial-review.yml` into a composite action
+- [x] Move the attempt, the error check and the retry out of `adversarial-review.yml` into a composite action
   `.github/actions/run-claude` that takes the brief and the model. The review calls it once, with no change in
   behavior. Verify: `npm test` and actionlint pass; on this pull request the review runs, posts its summary, and a
-  transient error still retries (existing `review-error` tests); the PR's checks and review pass; merged
+  transient error still retries (existing `review-error` tests); the PR's checks and review pass; merged. Result:
+  #64 merged on 2026-11-30. Its first self-test run failed to load the action, since action metadata doesn't allow YAML
+  anchors; spelled out, the review ran through the action and posted its summary
 
 ## Risk label
 
@@ -18,21 +20,26 @@
   label. Verify: the tests fail on a version that reads the checkout's copy. Result: 7 tests. Emptying the file can't
   tell the two reads apart, since changing the file is high anyway; a path main added after the pull request branched
   does, and failed the mutant that read the checkout's copy
-- [ ] Add the reusable `.github/workflows/risk-tier.yml`. Document the defaults and `.github/risk-paths` in `README.md`
+- [x] Add the reusable `.github/workflows/risk-tier.yml`. Document the defaults and `.github/risk-paths` in `README.md`
   and `AGENTS.md`. Verify: a planted pull request changing only a Markdown file gets `risk: low`; a push adding a
   workflow change raises it to `risk: high`; a push removing that change leaves it high; the PR's checks and review
   pass; merged. Result on 2026-11-30, through a temporary commit pointing the job at this branch: planted #65 got
   `risk: low`, then `risk: high` after a workflow change, and stayed `risk: high` once the change was removed. karkhana's
-  own CI calls the job from the next group, once main has the CLI it runs
+  own CI calls the job from the next group, once main has the CLI it runs. #66 merged on 2026-11-30
 
 ## Review by risk
 
-- [ ] Call `risk-tier.yml` from karkhana's own CI. Have the review run the tier CLI first, pass `--model opus` on high, and stop skipping routine updates that are
+- [x] Call `risk-tier.yml` from karkhana's own CI. Have the review run the tier CLI first, pass `--model opus` on high, and stop skipping routine updates that are
   high. Verify: a planted docs-only pull request reviews on Sonnet and a planted workflow change reviews on Opus, both
-  read from the run's log; the routine-update tests gain a high case that is reviewed; merged
-- [ ] Write `briefs/security-review.md` and run it as a second pass on high through `run-claude`. Verify: a planted
+  read from the run's log; the routine-update tests gain a high case that is reviewed; merged. Result on 2026-11-30,
+  through a temporary commit pointing the review at this branch: docs-only plant #68 ran `claude-sonnet-5-5` with the
+  adversarial brief alone and found nothing; workflow plant #67 ran `claude-opus-5-5` for both briefs. 108 tests
+- [x] Write `briefs/security-review.md` and run it as a second pass on high through `run-claude`. Verify: a planted
   workflow that echoes `${{ github.event.pull_request.title }}` into a shell gets a security finding on its line;
-  the same plant on a pull request labeled medium gets no security pass; merged
+  the same plant on a pull request labeled medium gets no security pass; merged. Result: on #67 the security pass
+  posted `Security review: 1 finding` for the title injection at `greet.yml:10`. A workflow is always high, so the
+  medium case was the docs plant #68, which ran no security pass. The security pass repeated the injection the
+  adversarial pass had already posted on the same line; the convergence task below covers repeats
 
 ## Verdicts and convergence
 

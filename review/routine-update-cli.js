@@ -14,6 +14,7 @@ const routine = isRoutineUpdate({
   author: process.env.PR_AUTHOR,
   commits: lines(process.env.COMMITS).map(commitFrom),
   files: lines(process.env.FILES),
+  tier: process.env.TIER,
 });
 
 console.log(routine ? 'Routine dependency update: skipping the review' : 'Reviewing');

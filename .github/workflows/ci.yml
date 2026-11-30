@@ -26,6 +26,12 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  risk-tier:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/risk-tier.yml
+
   downgrade-guard:
     uses: ./.github/workflows/downgrade-guard.yml
 

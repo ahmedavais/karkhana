@@ -5,7 +5,7 @@ import { isRoutineUpdate } from './routine-update.js';
 const renovateCommit = { author: 'renovate[bot]', committer: 'web-flow', signature: 'valid' };
 
 function update(changes = {}) {
-  return { author: 'renovate[bot]', commits: [renovateCommit], files: ['package-lock.json'], ...changes };
+  return { author: 'renovate[bot]', commits: [renovateCommit], files: ['package-lock.json'], tier: 'medium', ...changes };
 }
 
 test('a Renovate pull request changing only lock files and manifests is routine', () => {
@@ -56,4 +56,12 @@ test('a pull request with no changed files listed is not routine', () => {
 
 test('a pull request with no commits listed is not routine', () => {
   assert.equal(isRoutineUpdate(update({ commits: [] })), false);
+});
+
+test('a Renovate update labeled high risk is not routine, so the review reads it', () => {
+  assert.equal(isRoutineUpdate(update({ tier: 'high' })), false);
+});
+
+test('a Renovate update labeled low risk stays routine', () => {
+  assert.equal(isRoutineUpdate(update({ tier: 'low' })), true);
 });

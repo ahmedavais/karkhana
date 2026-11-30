@@ -19,18 +19,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 0
       - uses: actions/checkout@v7
         with:
           repository: ahmedavais/karkhana
           ref: main
           path: .karkhana
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .karkhana/.nvmrc
+      - id: tier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: origin/${{ github.base_ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          CHANGED_FILES="$(git -c core.quotePath=false diff --name-only "$BASE_REF...HEAD")"
+          CURRENT_LABELS="$(gh pr view "$PR" --json labels --jq '.labels[].name')"
+          export CHANGED_FILES CURRENT_LABELS
+          node .karkhana/review/risk-tier-cli.js
       - id: scope
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          TIER: ${{ steps.tier.outputs.tier }}
         run: |
           FILES="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
           COMMITS="$(gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[] | "\(.author.login // "unknown") \(.committer.login // "unknown") \(.commit.verification.reason)"')"
@@ -40,5 +54,13 @@ jobs:
         uses: ./.karkhana/.github/actions/run-claude
         with:
           brief: briefs/adversarial-review.md
+          model: ${{ steps.tier.outputs.tier == 'high' && 'opus' || '' }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - if: ${{ !cancelled() && steps.tier.outputs.tier == 'high' }}
+        uses: ./.karkhana/.github/actions/run-claude
+        with:
+          brief: briefs/security-review.md
+          model: opus
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}

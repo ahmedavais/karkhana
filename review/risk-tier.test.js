@@ -49,6 +49,9 @@ for (const file of [
   'vitest.live.config.ts',
   'playwright.config.ts',
   'pytest.ini',
+  'eslint.config.js',
+  'site/eslint.config.mjs',
+  '.eslintrc.json',
   'src/claude/credentials.ts',
   'src/infrastructure/keychain.ts',
 ]) {

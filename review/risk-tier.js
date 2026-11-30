@@ -21,6 +21,8 @@ const HIGH_RISK_PATHS = [
   '**/vitest*.config.*',
   '**/playwright.config.*',
   '**/pytest.ini',
+  '**/eslint.config.*',
+  '**/.eslintrc*',
 ];
 
 const SENSITIVE_NAME = /(^|[-_.])(o?auth|secrets?|tokens?|credentials?|keychain|billing|payments?)([-_.]|$)/i;

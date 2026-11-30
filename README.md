@@ -126,7 +126,7 @@ match their depth to the risk. `review/risk-tier.js` holds the rules:
 - High: workflows and actions under `.github/`, `.github/risk-paths`, deploy config (`wrangler.*`, `netlify.toml`,
   `vercel.json`, `Dockerfile`), `.claude/settings.json`, `renovate.json`, karkhana's `default.json`, the files the
   reviewer and agents take their rules from (`AGENTS.md`, `CLAUDE.md`, `REVIEW.md`), check config that can switch a
-  check off (`.jscpd.json`, `.habit-hooks/`, `vitest*.config.*`, `playwright.config.*`, `pytest.ini`), any path with a
+  check off (`.jscpd.json`, `.habit-hooks/`, ESLint config, `vitest*.config.*`, `playwright.config.*`, `pytest.ini`), any path with a
   part named auth, oauth, secret, token, credentials, keychain, billing or payment (`src/auth/`, `api-tokens.json`,
   not `Author.astro`), and scripts named install or release. `package.json` and `pyproject.toml` stay out: Renovate
   changes them every week, and high would give every update an Opus review whose findings block it. A project whose

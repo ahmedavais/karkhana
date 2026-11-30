@@ -63,11 +63,17 @@
 
 ## Pull request body
 
-- [ ] Write `review/pull-request-body.js` test-first: a body passes with Testing, Risk and How to revert headings that
-  each have text; it names every missing or empty section
-- [ ] Add the reusable `.github/workflows/pull-request-body.yml`: bots pass unchecked, and an `edited` run gets its own
+- [x] Write `review/pull-request-body.js` test-first: a body passes with Testing, Risk and How to revert headings that
+  each have text; it names every missing or empty section. Result: 13 rule tests (levels and case, template
+  comments, fenced code including nested fences, comments spanning sections, Windows line endings) and 3 CLI tests
+- [x] Add the reusable `.github/workflows/pull-request-body.yml`: bots pass unchecked, and an `edited` run gets its own
   concurrency group. Verify: a planted body without How to revert fails naming it; editing the body to add it passes
-  with no cancelled run on the head commit; a Renovate pull request passes; merged
+  with no cancelled run on the head commit; a Renovate pull request passes; merged. Result on 2026-11-30, plant #72
+  through a temporary caller: a body without How to revert failed naming it. The first push-then-edit round left the
+  head red: the push's run waited five minutes for a runner and checked the body copied into its event, from before
+  the edit. The check now reads the body when the job runs, which needs `pull-requests: read` from the caller (a
+  first try without it ended in `startup_failure`). The next round passed both runs with none cancelled. The bot case
+  is covered by a CLI test, not a live Renovate pull request
 
 ## karkhana adopts it
 

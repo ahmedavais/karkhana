@@ -56,7 +56,9 @@ and reapply the label to review the current head again. Create the label in the 
 Claude assumes there is a real problem and looks for it. It posts inline comments and one summary comment that starts
 `Adversarial review:` with its count of findings, or `Adversarial review: No findings.` If no such comment appears
 after the run, the job fails, so a review that stopped early never looks like a clean one
-(`review/review-summary.js`). It only comments; it never blocks a merge on its own.
+(`review/review-summary.js`). It only comments, but each finding is a thread, so a project whose ruleset requires
+conversation resolution can't merge until every finding is fixed or resolved with a reason (see Adopting review by
+risk).
 It reads earlier reviews' comments and never posts a finding twice, but every round reviews the whole pull request,
 and a summary says how many earlier findings still stand, so a later round never looks clean while one is open.
 Each `Adversarial review:` summary is a round, and a third round with findings asks the author to step back and
@@ -136,6 +138,9 @@ Ahmed raised by hand, keeps the higher tier. karkhana's own `.github/risk-paths`
 
 ```yaml
   risk-tier:
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ahmedavais/karkhana/.github/workflows/risk-tier.yml@main
 ```
 
@@ -172,6 +177,24 @@ jobs:
 Renovate edits its body right after every push, and Renovate reads a cancelled run on the head commit as pending, so
 an update would never merge itself. So an `edited` run gets a concurrency group of its own: it never cancels a run
 and nothing cancels it. A push still cancels the older push run.
+
+## Adopting review by risk
+
+A project that already calls the adversarial review takes on the rest in one pull request:
+
+- Add the `risk-tier` job (see Risk tier) to the workflow that runs on its pull requests
+- Add the body check workflow (see Pull request body)
+- Optionally, list its own high-risk paths in `.github/risk-paths`: auth, payment and deploy code
+- Optionally, start a `REVIEW.md` once a finding comes back a second time
+- In the project's ruleset for main, require the `sections / sections` check and turn on "Require conversation
+  resolution before merging" (`required_review_thread_resolution`), so a finding blocks the merge until it's fixed or
+  resolved with a reason. Renovate's automerge waits on the same rule
+
+The pull request that adopts it should itself say how it was tested, its risk and how to revert it. The usual revert
+is `gh pr revert <number>`.
+
+karkhana follows all of this itself: `.github/workflows/body-check.yml`, the risk tier job in its CI, a
+`.github/risk-paths` of `**`, and a ruleset that requires the body check and resolved threads.
 
 ## Duplication
 

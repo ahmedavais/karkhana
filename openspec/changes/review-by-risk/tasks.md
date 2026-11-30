@@ -43,15 +43,21 @@
 
 ## Verdicts and convergence
 
-- [ ] Write `review/review-summary.js` and its CLI test-first: given the comments posted since a pass started, pass
+- [x] Write `review/review-summary.js` and its CLI test-first: given the comments posted since a pass started, pass
   when one from the review's bot names the pass and starts with a count or `No findings.`, fail otherwise. Run it
   after each pass. Verify: fixtures with no comment, a comment from another author, a comment without a count and the
-  other pass's summary all fail; a live run posts its summary and passes; merged
-- [ ] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
+  other pass's summary all fail; a live run posts its summary and passes; merged. Result: 8 rule tests and 2 CLI
+  tests against real temporary files; live on plant #70 both passes posted named summaries and the check passed
+- [x] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
   count rounds by `Adversarial review:` summaries only, review only commits since the previous summary from the third
   round on, and ask the author to step back when the third round has findings. Describe `REVIEW.md` in the README.
   Verify: on a planted pull request with one finding left unresolved, a second requested review doesn't repeat it; a
-  high-risk plant's second request reviews the whole diff; merged
+  high-risk plant's second request reviews the whole diff; merged. Result on 2026-11-30, plant #70 (high, both
+  passes): round one posted the title injection once, and the security pass named it as already posted instead of
+  repeating it. After a push renaming the workflow, round two of both passes said "Round 2", posted no new inline
+  finding, and the plant kept its single thread. The briefs read inline findings through
+  `gh api repos/<repo>/pulls/<number>/comments`, which `run-claude` allows for that pull request only, since
+  `gh pr view --comments` shows summaries but not inline comments
 
 ## Pull request body
 

@@ -46,4 +46,7 @@ Rules:
 - Post each finding as an inline comment on its line
 - Then post one top-level comment with `gh pr comment` that starts `Adversarial review:` followed by the number of
   findings you post this round and the most serious one, written exactly as `Adversarial review: 1 finding.`,
-  `Adversarial review: 2 findings. Most serious: ...` or `Adversarial review: No findings.` The review job fails without this comment
+  `Adversarial review: 2 findings. Most serious: ...` or `Adversarial review: No findings.` When an earlier
+  review's finding still stands in the code, say so instead of looking clean: write `1 new finding.` or
+  `No new findings.` and then how many earlier findings are still open, such as `Adversarial review: No new
+  findings. 2 earlier findings are still open.` The review job fails without this comment

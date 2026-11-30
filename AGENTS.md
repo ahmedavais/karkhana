@@ -10,7 +10,8 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - Keep automatic reviews on non-draft PR pushes in this repository because its shared checks reach every caller at
   `@main`. The README caller template uses opened, ready_for_review, and the review-requested label instead
 - `briefs/adversarial-review.md` is the review brief for every project. Keep it generic: a project's own
-  conventions belong in its `AGENTS.md`
+  conventions belong in its `AGENTS.md`. `briefs/security-review.md` is the second pass on `risk: high` pull
+  requests, on Opus, like the first pass there. Every pull request here is high, so each push gets both passes
 - `.github/actions/run-claude` runs Claude on a pull request with one brief and model, retrying once on a transient
   error. A reusable workflow calls it from the `.karkhana` checkout of main, since a relative path resolves in the
   calling project's checkout, so like the brief a change reaches callers only once merged

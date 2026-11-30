@@ -55,13 +55,18 @@ review, or receives the `review-requested` label. A new push or reopening does n
 and reapply the label to review the current head again. Create the label in the repository before using it.
 Claude assumes there is a real problem and looks for it. It posts inline comments and one summary comment.
 It only comments; it never blocks a merge.
+The review works out the pull request's risk tier first, with the same rules as the risk tier job (see Risk tier). On
+`risk: high` it runs on Opus, then runs a second pass on Opus with `briefs/security-review.md`, which looks only for
+what an attacker could use: secrets, injection in workflows, token permissions, supply chain, untrusted input, and
+auth or payment logic. Low and medium run one pass on the action's default model.
 When Claude's run ends in an error rather than a review, the error shows as a warning on the run and the review
 tries once more unless the message reports a usage, weekly, session, hourly, or model quota limit. A quota error keeps its warning
 and fails without retrying. Setup failures and runs that exhaust their turns also fail without retrying.
 It skips a Renovate pull request only when every commit names Renovate as author and GitHub as the signing committer,
 and every changed file outside `.github/` is a dependency manifest or lock file (`review/routine-update.js` lists
 them): those change versions, not code it can read, and CI judges them. A Renovate pull request that touches a
-workflow or any other file, or that someone else pushed a commit to, is reviewed like any other. Manifests are trusted
+workflow or any other file, or that someone else pushed a commit to, or that is `risk: high`, is reviewed like any
+other. Manifests are trusted
 by name, so the skip doesn't read what changed inside one, and someone with write access could still make a commit
 through GitHub's API that names Renovate as author; it guards against mistakes, not against the repo's own writers.
 

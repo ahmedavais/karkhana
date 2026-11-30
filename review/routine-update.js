@@ -22,9 +22,10 @@ function isRenovateCommit({ author, committer, signature }) {
   return author === RENOVATE && committer === GITHUB_SIGNER && signature === 'valid';
 }
 
-export function isRoutineUpdate({ author, commits, files }) {
+export function isRoutineUpdate({ author, commits, files, tier }) {
   return (
     author === RENOVATE &&
+    tier !== 'high' &&
     commits.length > 0 &&
     commits.every(isRenovateCommit) &&
     files.length > 0 &&

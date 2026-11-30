@@ -157,6 +157,9 @@ on:
 
 jobs:
   sections:
+    permissions:
+      contents: read
+      pull-requests: read
     uses: ahmedavais/karkhana/.github/workflows/pull-request-body.yml@main
 ```
 

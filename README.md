@@ -60,8 +60,9 @@ after the run, the job fails, so a review that stopped early never looks like a 
 It reads earlier reviews' comments and never posts a finding twice, but every round reviews the whole pull request.
 Each `Adversarial review:` summary is a round, and a third round with findings asks the author to step back and
 reconsider the approach. Reviews don't narrow later rounds to new commits: any workflow a pull request adds posts as
-`github-actions[bot]` too, so it could forge earlier rounds and shrink its own review. A forged summary can at most
-bring the step-back note early.
+`github-actions[bot]` too, so it could forge earlier rounds and shrink its own review. A forged summary can bring the
+step-back note early, and, posted after a pass starts, satisfy that pass's verdict check: the check shows a summary
+appeared, not who wrote it.
 A project can add `REVIEW.md` at its root, which the review reads after `AGENTS.md`: what failure looks like there
 ("for docs, it lies"), paths to skip, a cap on nits, and findings that kept coming back. Start one when the same
 finding comes up twice.

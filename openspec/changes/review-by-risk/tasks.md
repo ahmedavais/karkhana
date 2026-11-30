@@ -46,7 +46,7 @@
 - [x] Write `review/review-summary.js` and its CLI test-first: given the comments posted since a pass started, pass
   when one from the review's bot names the pass and starts with a count or `No findings.`, fail otherwise. Run it
   after each pass. Verify: fixtures with no comment, a comment from another author, a comment without a count and the
-  other pass's summary all fail; a live run posts its summary and passes; merged. Result: 8 rule tests and 2 CLI
+  other pass's summary all fail; a live run posts its summary and passes; merged. Result: 9 rule tests and 2 CLI
   tests against real temporary files; live on plant #70 both passes posted named summaries and the check passed
 - [x] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
   review the whole pull request every round, count rounds by `Adversarial review:` summaries, and ask the author to

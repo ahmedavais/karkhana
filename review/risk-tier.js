@@ -10,7 +10,7 @@ const HIGH_RISK_PATHS = [
   '**/netlify.toml',
   '**/vercel.json',
   '**/Dockerfile',
-  '**/.claude/settings.json',
+  '**/.claude/**',
   '**/renovate.json',
   'default.json',
   '**/AGENTS.md',

@@ -124,7 +124,8 @@ Labels each pull request `risk: low`, `risk: medium` or `risk: high` from the fi
 match their depth to the risk. `review/risk-tier.js` holds the rules:
 
 - High: workflows and actions under `.github/`, `.github/risk-paths`, deploy config (`wrangler.*`, `netlify.toml`,
-  `vercel.json`, `Dockerfile`), `.claude/settings.json`, `renovate.json`, karkhana's `default.json`, the files the
+  `vercel.json`, `Dockerfile`), everything under `.claude/` (settings, rules, skills, agents and commands, which Claude Code loads from the checkout
+  it reviews), `renovate.json`, karkhana's `default.json`, the files the
   reviewer and agents take their rules from (`AGENTS.md`, `CLAUDE.md`, `REVIEW.md`), check config that can switch a
   check off (`.jscpd.json`, `.habit-hooks/`, ESLint config, `vitest*.config.*`, `playwright.config.*`, `pytest.ini`), any path with a
   part named auth, oauth, secret, token, credentials, keychain, billing or payment (`src/auth/`, `api-tokens.json`,

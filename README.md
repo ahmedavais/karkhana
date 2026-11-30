@@ -56,7 +56,9 @@ and reapply the label to review the current head again. Create the label in the 
 Claude assumes there is a real problem and looks for it. It posts inline comments and one summary comment that starts
 `Adversarial review:` with its count of findings, or `Adversarial review: No findings.` If no such comment appears
 after the run, the job fails, so a review that stopped early never looks like a clean one
-(`review/review-summary.js`). It only comments; it never blocks a merge on its own.
+(`review/review-summary.js`). It only comments, but each finding is a thread, so a project whose ruleset requires
+conversation resolution can't merge until every finding is fixed or resolved with a reason (see Adopting review by
+risk).
 It reads earlier reviews' comments and never posts a finding twice, but every round reviews the whole pull request,
 and a summary says how many earlier findings still stand, so a later round never looks clean while one is open.
 Each `Adversarial review:` summary is a round, and a third round with findings asks the author to step back and
@@ -136,6 +138,9 @@ Ahmed raised by hand, keeps the higher tier. karkhana's own `.github/risk-paths`
 
 ```yaml
   risk-tier:
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ahmedavais/karkhana/.github/workflows/risk-tier.yml@main
 ```
 

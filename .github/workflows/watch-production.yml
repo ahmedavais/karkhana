@@ -23,5 +23,3 @@ jobs:
       - run: npm run "$SCRIPT"
         env:
           SCRIPT: ${{ inputs.script }}
-
-# planted

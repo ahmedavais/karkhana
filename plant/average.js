@@ -7,3 +7,7 @@ export function average(numbers) {
 export function largest(numbers) {
   return numbers.sort()[numbers.length - 1];
 }
+
+export function isEven(number) {
+  return number % 2 === 1;
+}

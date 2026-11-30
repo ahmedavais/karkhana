@@ -53,8 +53,16 @@ which kind failed. Each one names its npm script, and the workflow's `name` beco
 Claude Code reviews a non-draft pull request from the project's own branches when it opens, becomes ready for
 review, or receives the `review-requested` label. A new push or reopening does not request another review. Remove
 and reapply the label to review the current head again. Create the label in the repository before using it.
-Claude assumes there is a real problem and looks for it. It posts inline comments and one summary comment.
-It only comments; it never blocks a merge.
+Claude assumes there is a real problem and looks for it. It posts inline comments and one summary comment that starts
+`Adversarial review:` with its count of findings, or `Adversarial review: No findings.` If no such comment appears
+after the run, the job fails, so a review that stopped early never looks like a clean one
+(`review/review-summary.js`). It only comments; it never blocks a merge on its own.
+It reads earlier reviews' comments and never posts a finding twice. Each `Adversarial review:` summary is a round:
+from round three on it reviews only the commits since the previous summary, and a third round with findings asks the
+author to step back and reconsider the approach.
+A project can add `REVIEW.md` at its root, which the review reads after `AGENTS.md`: what failure looks like there
+("for docs, it lies"), paths to skip, a cap on nits, and findings that kept coming back. Start one when the same
+finding comes up twice.
 The review works out the pull request's risk tier first, with the same rules as the risk tier job (see Risk tier). On
 `risk: high` it runs on Opus, then runs a second pass on Opus with `briefs/security-review.md`, which looks only for
 what an attacker could use: secrets, injection in workflows, token permissions, supply chain, untrusted input, and

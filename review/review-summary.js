@@ -1,4 +1,4 @@
-const COUNT = /^(No findings\.|\d+ findings?\b)/;
+const COUNT = /^(No findings\.|\d+ (new )?findings?\b)/;
 
 function isVerdictOf(pass, body) {
   const prefix = `${pass}: `;

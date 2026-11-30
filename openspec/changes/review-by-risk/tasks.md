@@ -20,8 +20,9 @@
 
 ## Review by risk
 
-- [ ] Have the review run the tier CLI first and pass `--model opus` on high. Verify: a planted docs-only pull request
-  reviews on Sonnet and a planted workflow change reviews on Opus, both read from the run's log; merged
+- [ ] Have the review run the tier CLI first, pass `--model opus` on high, and stop skipping routine updates that are
+  high. Verify: a planted docs-only pull request reviews on Sonnet and a planted workflow change reviews on Opus, both
+  read from the run's log; the routine-update tests gain a high case that is reviewed; merged
 - [ ] Write `briefs/security-review.md` and run it as a second pass on high through `run-claude`. Verify: a planted
   workflow that echoes `${{ github.event.pull_request.title }}` into a shell gets a security finding on its line;
   the same plant on a pull request labeled medium gets no security pass; merged

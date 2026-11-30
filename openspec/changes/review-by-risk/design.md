@@ -75,8 +75,9 @@ high path lower. The highest tier any changed file reaches is the pull request's
 
 The review job waits for the tier: it runs the tier CLI itself before reviewing, with the same raise-only rule, rather
 than racing the separate job on `opened`. It passes `--model opus` on high and leaves the action's default, Sonnet, on
-low and medium. A routine Renovate update keeps skipping the review whatever its tier, because its changed files are
-manifests and lock files, which are medium at most.
+low and medium. A routine Renovate update keeps skipping the review unless it is high. In a project its manifests and lock files are
+medium at most, so the skip holds; in karkhana every file is high, so karkhana's own updates, which reach every
+project at `@main`, get the Opus review and the security pass.
 
 ### The security pass is a second step in the same job
 

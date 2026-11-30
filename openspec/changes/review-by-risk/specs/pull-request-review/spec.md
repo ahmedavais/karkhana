@@ -43,6 +43,10 @@ request SHALL also get a security review with its own brief, on Opus, posting fi
 - **WHEN** a review is requested on a pull request labeled `risk: medium`
 - **THEN** only the adversarial review runs, on Sonnet
 
+#### Scenario: A routine dependency update that is high risk
+- **WHEN** Renovate opens a pull request that changes only a manifest and a lock file, and it is labeled `risk: high`
+- **THEN** it is reviewed like any high-risk pull request instead of being skipped as routine
+
 ### Requirement: A review always ends in a verdict
 Each review pass SHALL end with a summary comment that starts with its number of findings, or says `No findings.`
 A pass that posts no such comment SHALL fail its job.

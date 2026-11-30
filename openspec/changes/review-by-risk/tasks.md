@@ -9,21 +9,25 @@
 
 ## Risk label
 
-- [ ] Write `review/risk-tier.js` test-first: changed paths plus the base branch's `.github/risk-paths` give low,
+- [x] Write `review/risk-tier.js` test-first: changed paths plus the base branch's `.github/risk-paths` give low,
   medium or high, using the defaults in design.md; a project glob only adds to high; changing `.github/risk-paths` is
-  high; the result never goes below a current label
-- [ ] Write `review/risk-tier-cli.js` test-first against a real temporary file list: it reads the changed files and the
-  current labels, reads `.github/risk-paths` from the base branch, prints the tier and sets the label, raising only.
-  Verify: a fixture repo whose pull request drops a glob from `.github/risk-paths` and edits a file it matched comes
-  out high
-- [ ] Add the reusable `.github/workflows/risk-tier.yml` and call it from karkhana's own CI. Document the defaults and
-  `.github/risk-paths` in `README.md` and `AGENTS.md`. Verify: a planted pull request changing only a Markdown file
-  gets `risk: low`; a push adding a workflow change raises it to `risk: high`; a push removing that change leaves it
-  high; the PR's checks and review pass; merged
+  high; the result never goes below a current label. Result: 33 tests. A sensitive word counts only as its own part of
+  a name, after `Author.astro` came out high in a first draft
+- [x] Write `review/risk-tier-cli.js` test-first against a real temporary git repository: it reads the changed files
+  and the current labels, reads `.github/risk-paths` from the base branch and prints the tier; the workflow sets the
+  label. Verify: the tests fail on a version that reads the checkout's copy. Result: 7 tests. Emptying the file can't
+  tell the two reads apart, since changing the file is high anyway; a path main added after the pull request branched
+  does, and failed the mutant that read the checkout's copy
+- [ ] Add the reusable `.github/workflows/risk-tier.yml`. Document the defaults and `.github/risk-paths` in `README.md`
+  and `AGENTS.md`. Verify: a planted pull request changing only a Markdown file gets `risk: low`; a push adding a
+  workflow change raises it to `risk: high`; a push removing that change leaves it high; the PR's checks and review
+  pass; merged. Result on 2026-11-30, through a temporary commit pointing the job at this branch: planted #65 got
+  `risk: low`, then `risk: high` after a workflow change, and stayed `risk: high` once the change was removed. karkhana's
+  own CI calls the job from the next group, once main has the CLI it runs
 
 ## Review by risk
 
-- [ ] Have the review run the tier CLI first, pass `--model opus` on high, and stop skipping routine updates that are
+- [ ] Call `risk-tier.yml` from karkhana's own CI. Have the review run the tier CLI first, pass `--model opus` on high, and stop skipping routine updates that are
   high. Verify: a planted docs-only pull request reviews on Sonnet and a planted workflow change reviews on Opus, both
   read from the run's log; the routine-update tests gain a high case that is reviewed; merged
 - [ ] Write `briefs/security-review.md` and run it as a second pass on high through `run-claude`. Verify: a planted

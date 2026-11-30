@@ -99,6 +99,31 @@ triggers; copy the event types and job condition above when adopting this schedu
 Karkhana's own caller also reviews non-draft PRs on `synchronize` and `reopened`. A push here can change the shared
 checks every caller runs at `@main`, so this repository keeps automatic reviews of later commits.
 
+## Risk tier
+
+Labels each pull request `risk: low`, `risk: medium` or `risk: high` from the files it changes, so later checks can
+match their depth to the risk. `review/risk-tier.js` holds the rules:
+
+- High: workflows and actions under `.github/`, `.github/risk-paths`, deploy config (`wrangler.*`, `netlify.toml`,
+  `vercel.json`, `Dockerfile`), `.claude/settings.json`, `renovate.json`, karkhana's `default.json`, any path with a
+  part named auth, oauth, secret, token, billing or payment (`src/auth/`, `api-tokens.json`, not `Author.astro`), and
+  scripts named install or release
+- Low: when every changed file is prose or an image (`.md`, `.mdx`, `.txt`, `.svg`, `.png` and the like), under a
+  `content/` folder, or under `openspec/`
+- Medium: everything else
+
+A project adds its own high-risk paths in `.github/risk-paths`, one glob per line, `#` for comments. The job reads the
+file from the base branch, so a pull request can't lower its own tier by editing it, and changing the file is high in
+itself. A project's globs can only add to high. The label only goes up: a later push that leaves only docs, or a label
+Ahmed raised by hand, keeps the higher tier. karkhana's own `.github/risk-paths` is `**`.
+
+```yaml
+  risk-tier:
+    uses: ahmedavais/karkhana/.github/workflows/risk-tier.yml@main
+```
+
+Add it as a job in the project's pull request workflow. It skips pull requests from forks, whose token can't label.
+
 ## Duplication
 
 Fails when a change adds duplicated code: a pull request is compared with its base branch, a push with the commit

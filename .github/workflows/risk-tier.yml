@@ -1,0 +1,52 @@
+name: Risk tier
+
+on:
+  workflow_call:
+    outputs:
+      tier:
+        description: low, medium or high
+        value: ${{ jobs.label.outputs.tier }}
+
+jobs:
+  label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: ahmedavais/karkhana
+          ref: main
+          path: .karkhana
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .karkhana/.nvmrc
+      - id: tier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: origin/${{ github.base_ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          CHANGED_FILES="$(git -c core.quotePath=false diff --name-only "$BASE_REF...HEAD")"
+          CURRENT_LABELS="$(gh pr view "$PR" --json labels --jq '.labels[].name')"
+          export CHANGED_FILES CURRENT_LABELS
+          node .karkhana/review/risk-tier-cli.js
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          TIER: ${{ steps.tier.outputs.tier }}
+        run: |
+          gh label create "risk: low" --color 0e8a16 --description "Changes only prose, content or images" --force
+          gh label create "risk: medium" --color fbca04 --description "Ordinary code" --force
+          gh label create "risk: high" --color b60205 --description "Workflows, deploy, secrets, auth, payment" --force
+          for other in low medium high; do
+            if [ "$other" != "$TIER" ]; then gh pr edit "$PR" --remove-label "risk: $other"; fi
+          done
+          gh pr edit "$PR" --add-label "risk: $TIER"

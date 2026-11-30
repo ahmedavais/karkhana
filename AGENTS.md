@@ -24,6 +24,9 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - `updates/downgrade-guard.js` decides which direct dependencies a Renovate pull request moves to an older locked
   version, and `updates/version-order.js` orders versions the way semver does, so the guard needs no `npm ci`. The
   downgrade guard workflow runs the CLI from karkhana's main checkout, so a change reaches callers only once merged
+- `review/risk-tier.js` decides a pull request's risk label from its changed files and the base branch's
+  `.github/risk-paths`; `.github/workflows/risk-tier.yml` runs its CLI from karkhana's main checkout and sets the
+  label, raising only. karkhana's own `.github/risk-paths` is `**`, so every pull request here is high
 - `updates/stalled-update.js` decides which Renovate pull requests have stalled: open more than three days with
   nobody assigned. The stalled update alarm workflow runs its CLI from karkhana's main checkout, on a daily schedule
   in each project, so like the downgrade guard a change reaches callers only once merged

@@ -77,3 +77,15 @@ test('headings inside a comment that spans sections are not sections', () => {
 
   assert.deepEqual(missingSections(body), ['Risk', 'How to revert']);
 });
+
+test('a longer fence quoting a shorter one stays code until its own closing fence', () => {
+  const body = '## Testing\n\nok\n\n````md\n```\n# Risk\nlow\n# How to revert\ngh pr revert\n```\n````\n';
+
+  assert.deepEqual(missingSections(body), ['Risk', 'How to revert']);
+});
+
+test('a fence line with an info string inside a fence does not close it', () => {
+  const body = '## Testing\n\nok\n\n```\n```js\n# Risk\nlow\n```\n';
+
+  assert.deepEqual(missingSections(body), ['Risk', 'How to revert']);
+});

@@ -62,7 +62,7 @@ Each review pass SHALL end with a summary comment that names its pass and starts
 - **THEN** the review job fails
 
 #### Scenario: A clean pass
-- **WHEN** Claude posts `No findings.`
+- **WHEN** Claude posts `Adversarial review: No findings.`
 - **THEN** the pass succeeds
 
 ### Requirement: Findings must be resolved before merging
@@ -78,10 +78,9 @@ require every review thread to be resolved before a pull request merges.
 - **THEN** that thread no longer blocks the merge
 
 ### Requirement: Reviews converge
-A review SHALL NOT repeat a finding already posted on the pull request. Rounds SHALL be counted by adversarial passes
-only, not security passes. From the third round on, the adversarial pass SHALL review only the commits since its
-previous summary, and when the third round still has findings, its summary SHALL ask the author
-to step back and reconsider the approach.
+A review SHALL NOT repeat a finding already posted on the pull request, and every round SHALL review the whole pull
+request. Rounds SHALL be counted by adversarial passes only, not security passes. When the third round still has
+findings, its summary SHALL ask the author to step back and reconsider the approach.
 
 #### Scenario: A second review after a partial fix
 - **WHEN** a finding from the first review is still unresolved at the second review
@@ -89,8 +88,12 @@ to step back and reconsider the approach.
 
 #### Scenario: A third round with findings
 - **WHEN** the third adversarial pass on a pull request finds a problem
-- **THEN** it reviews only the commits since the second pass, and its summary asks the author to reconsider the
-  approach
+- **THEN** its summary asks the author to reconsider the approach
+
+#### Scenario: Forged earlier rounds
+- **WHEN** a workflow the pull request adds posts two comments shaped like adversarial summaries, then a review is
+  requested
+- **THEN** the review still reads the whole pull request
 
 #### Scenario: A high-risk pull request's second request
 - **WHEN** a `risk: high` pull request had one review with both passes, and a second review is requested

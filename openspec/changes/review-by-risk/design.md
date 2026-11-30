@@ -122,10 +122,16 @@ those; any later rule that lets a pull request merge itself must require a passi
 
 The brief tells Claude to read the review comments already on the pull request and not repeat them. A round is one
 adversarial pass, counted from the `Adversarial review:` summaries already posted; the security pass doesn't count, so
-a high-risk pull request's rounds match a medium one's. From the third round on, the adversarial pass reviews only the
-commits since its previous summary. When the third review still has findings, its summary
-asks the author to step back and reconsider the approach. Callers already review only on request, so a round is a
-deliberate request rather than every push.
+a high-risk pull request's rounds match a medium one's. When the third round still has findings, its summary asks the
+author to step back and reconsider the approach. Callers already review only on request, so a round is a deliberate
+request rather than every push.
+
+Every round reviews the whole pull request. The first plan narrowed round three on to the commits since the previous
+summary, and three tries at it each left a hole: the model with git could write files through `--output`, commit
+dates are the author's to set, and wherever the last reviewed commit was kept, a workflow the pull request adds posts
+as `github-actions[bot]` too and could forge earlier rounds, shrinking its own review. Nothing a review writes to a
+pull request is out of that pull request's reach. Ahmed chose to drop narrowing on 2026-11-30; a forged summary now
+brings the step-back note early at most. Later rounds on a large pull request cost more, and rounds are on request.
 
 ### REVIEW.md
 
@@ -158,3 +164,7 @@ pull request.
 - The tier comes from paths, so a dangerous change in a medium path stays medium. Ahmed or the reviewer can raise the
   label, and a project can add the path to `.github/risk-paths`
 - The review and the tier job both run the tier CLI. Raise-only makes their order not matter
+- The verdict check proves a summary appeared, not that the review wrote it: a workflow the pull request adds can
+  post a summary as `github-actions[bot]` after a pass starts and satisfy that pass's check (raised by the review of
+  #71, shown with plant #77's forged comments). The review isn't a required check, so today this only hides a silent
+  review. Any rule that lets a pull request merge itself must not rest on this check alone

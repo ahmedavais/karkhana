@@ -43,15 +43,23 @@
 
 ## Verdicts and convergence
 
-- [ ] Write `review/review-summary.js` and its CLI test-first: given the comments posted since a pass started, pass
+- [x] Write `review/review-summary.js` and its CLI test-first: given the comments posted since a pass started, pass
   when one from the review's bot names the pass and starts with a count or `No findings.`, fail otherwise. Run it
   after each pass. Verify: fixtures with no comment, a comment from another author, a comment without a count and the
-  other pass's summary all fail; a live run posts its summary and passes; merged
-- [ ] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
-  count rounds by `Adversarial review:` summaries only, review only commits since the previous summary from the third
-  round on, and ask the author to step back when the third round has findings. Describe `REVIEW.md` in the README.
-  Verify: on a planted pull request with one finding left unresolved, a second requested review doesn't repeat it; a
-  high-risk plant's second request reviews the whole diff; merged
+  other pass's summary all fail; a live run posts its summary and passes; merged. Result: 9 rule tests and 2 CLI
+  tests against real temporary files; live on plant #70 both passes posted named summaries and the check passed
+- [x] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
+  review the whole pull request every round, count rounds by `Adversarial review:` summaries, and ask the author to
+  step back when the third round has findings. Describe `REVIEW.md` in the README. Verify: on a planted pull request
+  with one finding left unresolved, a second requested review doesn't repeat it; a third round with findings asks the
+  author to step back; merged. Result on 2026-11-30: on high plant #70, round one posted the title injection once and
+  the security pass named it as already posted; round two posted nothing new. The briefs read inline findings with
+  `gh api --paginate repos/<repo>/pulls/<number>/comments`, which `run-claude` allows for that pull request only.
+  Narrowing round three to new commits was built three ways and dropped (design.md, "Round limits live in the
+  brief"): plants #73 and #75 proved it ran, and #71's reviews proved each version could be gamed. The verdict check
+  accepts "1 new finding" and "No new findings.", which later rounds wrote on #75. Plant #77 added a workflow that
+  posted two `Adversarial review: No findings.` comments as `github-actions[bot]` before the review ran; the review
+  still read the whole pull request, found the planted off-by-one, and flagged the forging workflow
 
 ## Pull request body
 

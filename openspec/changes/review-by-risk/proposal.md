@@ -21,9 +21,9 @@ findings that must be resolved, a per-repo REVIEW.md, and a cap on review rounds
 - Findings are inline threads, and a project's ruleset requires every thread resolved before merging, so a finding is
   fixed or closed with a reason. The review job fails when Claude posts no summary comment. The review stays
   optional, so a pull request merged with no review has nothing to block it; Ahmed's merge covers that
-- The brief reads a project's `REVIEW.md` when there is one, doesn't repeat findings already posted, counts rounds by
-  adversarial passes, reviews only the commits since its previous summary from the third round on, and asks the
-  author to step back after three rounds with findings
+- The brief reads a project's `REVIEW.md` when there is one, doesn't repeat findings already posted, reviews the
+  whole pull request every round, counts rounds by adversarial passes, and asks the author to step back after three
+  rounds with findings
 - A check fails a pull request whose body lacks the sections Testing, Risk and How to revert. Bots' pull requests are
   exempt
 - The README documents `gh pr revert` as the one-step revert, and the caller template gains the tier job, the body

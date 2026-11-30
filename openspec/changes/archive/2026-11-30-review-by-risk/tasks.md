@@ -77,8 +77,12 @@
 
 ## karkhana adopts it
 
-- [ ] Add the body check to karkhana's CI, require it and thread resolution in karkhana's ruleset, and update the
+- [x] Add the body check to karkhana's CI, require it and thread resolution in karkhana's ruleset, and update the
   README caller template with the tier job, the body check, the ruleset setting and `gh pr revert`. Verify: the ruleset
   lists the new check and `required_review_thread_resolution: true`; a planted pull request with an open finding
-  thread can't merge while its checks pass; resolving the thread lets it merge; merged
-- [ ] Record the rollout to the projects in Ahmed's private factory docs, not here. Verify: they link this change
+  thread can't merge while its checks pass; resolving the thread lets it merge; merged. Result on 2026-11-30: #78
+  merged with `body-check.yml` and the README's "Adopting review by risk". The ruleset then required
+  `sections / sections` and conversation resolution, with no bypass. Plant #79 had every check green and one open
+  finding, and GitHub reported it BLOCKED; once the thread was resolved it reported CLEAN. The plant was closed
+- [x] Record the rollout to the projects in Ahmed's private factory docs, not here. Verify: they link this change.
+  Result: the private factory map's "Review by risk" section links this change and lists the rollout per project

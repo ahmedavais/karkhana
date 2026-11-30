@@ -63,7 +63,13 @@
   Plant #73 (medium, one pass) then ran three rounds with a new bug per push: each round posted only the new bug,
   named the earlier ones as already posted, and round three ended "This is round 3 with findings. Step back and
   reconsider the approach before another round." The run log doesn't show Claude's own commands, so whether round
-  three read `git diff` rather than the whole diff is inferred from its findings, not seen
+  three read `git diff` rather than the whole diff is inferred from its findings, not seen. The next review showed
+  `git log` and `git diff` can write files through `--output`, and that `--until` trusts dates the author sets. So
+  Claude lost its git commands: `review/review-rounds.js` counts the bot's summaries, each summary ends with
+  `Reviewed <head>`, and from round three on the workflow writes the diff since that commit to a file Claude reads.
+  Plant #75 then ran rounds one to three, with the workflow log reading "Round 3, reviewing only the changes since
+  0a75b7e"; rounds two and three failed their verdict on "1 new finding", which the check now accepts, along with
+  "No new findings.", and the briefs spell out the count. A re-run as round five passed
 
 ## Pull request body
 

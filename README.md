@@ -137,6 +137,31 @@ Ahmed raised by hand, keeps the higher tier. karkhana's own `.github/risk-paths`
 
 Add it as a job in the project's pull request workflow. It skips pull requests from forks, whose token can't label.
 
+## Pull request body
+
+Fails a pull request whose body lacks a Testing, a Risk and a How to revert section, each a Markdown heading with
+text under it (`review/pull-request-body.js`). A template's `<!-- -->` comment left in place doesn't count as text.
+Pull requests opened by bots pass unchecked: Renovate's and a GitHub App's bodies are generated. The usual How to
+revert is `gh pr revert <number>`, which opens a pull request undoing a merged one.
+
+A project calls it from a workflow of its own, since its CI doesn't run when a body is edited:
+
+```yaml
+name: Pull request body
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  sections:
+    uses: ahmedavais/karkhana/.github/workflows/pull-request-body.yml@main
+```
+
+Renovate edits its body right after every push, and Renovate reads a cancelled run on the head commit as pending, so
+an update would never merge itself. So an `edited` run gets a concurrency group of its own: it never cancels a run
+and nothing cancels it. A push still cancels the older push run.
+
 ## Duplication
 
 Fails when a change adds duplicated code: a pull request is compared with its base branch, a push with the commit

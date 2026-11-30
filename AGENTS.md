@@ -31,6 +31,9 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - `review/risk-tier.js` decides a pull request's risk label from its changed files and the base branch's
   `.github/risk-paths`; `.github/workflows/risk-tier.yml` runs its CLI from karkhana's main checkout and sets the
   label, raising only. karkhana's own `.github/risk-paths` is `**`, so every pull request here is high
+- `review/pull-request-body.js` decides whether a pull request's body has Testing, Risk and How to revert sections
+  with text; `.github/workflows/pull-request-body.yml` runs its CLI from karkhana's main checkout and skips bots. The
+  body reaches the script through an environment variable, never a `${{ }}` in the shell
 - `updates/stalled-update.js` decides which Renovate pull requests have stalled: open more than three days with
   nobody assigned. The stalled update alarm workflow runs its CLI from karkhana's main checkout, on a daily schedule
   in each project, so like the downgrade guard a change reaches callers only once merged

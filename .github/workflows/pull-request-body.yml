@@ -1,0 +1,27 @@
+name: Pull request body
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  sections:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pull-request-body-${{ github.event.action == 'edited' && github.run_id || github.ref }}
+      cancel-in-progress: ${{ github.event.action != 'edited' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ahmedavais/karkhana
+          ref: main
+          path: .karkhana
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .karkhana/.nvmrc
+      - env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        run: node .karkhana/review/pull-request-body-cli.js

@@ -57,9 +57,13 @@ Claude assumes there is a real problem and looks for it. It posts inline comment
 `Adversarial review:` with its count of findings, or `Adversarial review: No findings.` If no such comment appears
 after the run, the job fails, so a review that stopped early never looks like a clean one
 (`review/review-summary.js`). It only comments; it never blocks a merge on its own.
-It reads earlier reviews' comments and never posts a finding twice. Each `Adversarial review:` summary is a round:
-from round three on it reviews only the commits since the previous summary, and a third round with findings asks the
-author to step back and reconsider the approach.
+It reads earlier reviews' comments and never posts a finding twice, but every round reviews the whole pull request,
+and a summary says how many earlier findings still stand, so a later round never looks clean while one is open.
+Each `Adversarial review:` summary is a round, and a third round with findings asks the author to step back and
+reconsider the approach. Reviews don't narrow later rounds to new commits: any workflow a pull request adds posts as
+`github-actions[bot]` too, so it could forge earlier rounds and shrink its own review. A forged summary can bring the
+step-back note early, and, posted after a pass starts, satisfy that pass's verdict check: the check shows a summary
+appeared, not who wrote it.
 A project can add `REVIEW.md` at its root, which the review reads after `AGENTS.md`: what failure looks like there
 ("for docs, it lies"), paths to skip, a cap on nits, and findings that kept coming back. Start one when the same
 finding comes up twice.

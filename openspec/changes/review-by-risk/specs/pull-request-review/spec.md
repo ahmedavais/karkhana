@@ -62,7 +62,7 @@ Each review pass SHALL end with a summary comment that names its pass and starts
 - **THEN** the review job fails
 
 #### Scenario: A clean pass
-- **WHEN** Claude posts `No findings.`
+- **WHEN** Claude posts `Adversarial review: No findings.`
 - **THEN** the pass succeeds
 
 ### Requirement: Findings must be resolved before merging

@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   sections:
@@ -22,6 +23,11 @@ jobs:
         with:
           node-version-file: .karkhana/.nvmrc
       - env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
           PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
-        run: node .karkhana/review/pull-request-body-cli.js
+        run: |
+          PR_BODY="$(gh pr view "$PR" --repo "$REPO" --json body --jq .body)"
+          export PR_BODY
+          node .karkhana/review/pull-request-body-cli.js

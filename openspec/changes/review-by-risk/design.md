@@ -164,3 +164,7 @@ pull request.
 - The tier comes from paths, so a dangerous change in a medium path stays medium. Ahmed or the reviewer can raise the
   label, and a project can add the path to `.github/risk-paths`
 - The review and the tier job both run the tier CLI. Raise-only makes their order not matter
+- The verdict check proves a summary appeared, not that the review wrote it: a workflow the pull request adds can
+  post a summary as `github-actions[bot]` after a pass starts and satisfy that pass's check (raised by the review of
+  #71, shown with plant #77's forged comments). The review isn't a required check, so today this only hides a silent
+  review. Any rule that lets a pull request merge itself must not rest on this check alone

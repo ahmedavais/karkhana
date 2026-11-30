@@ -13,6 +13,6 @@ jobs:
     if: >-
       github.event.pull_request.draft == false &&
       (github.event.action != 'labeled' || github.event.label.name == 'review-requested')
-    uses: ./.github/workflows/adversarial-review.yml
+    uses: ahmedavais/karkhana/.github/workflows/adversarial-review.yml@main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

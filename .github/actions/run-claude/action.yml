@@ -20,9 +20,19 @@ runs:
     - id: arguments
       shell: bash
       env:
+        BRIEF: ${{ inputs.brief }}
         MODEL: ${{ inputs.model }}
+        REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
       run: |
         {
+          echo 'prompt<<PROMPT'
+          echo "REPO: $REPO"
+          echo "PR NUMBER: $PR"
+          echo
+          echo "Read .karkhana/$BRIEF and follow it. The pull request is checked out in the working"
+          echo "directory. karkhana's main branch is checked out in .karkhana: the shared workflows this project calls."
+          echo 'PROMPT'
           echo 'claude_args<<CLAUDE_ARGS'
           echo '--allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"'
           if [ -n "$MODEL" ]; then echo "--model $MODEL"; fi
@@ -31,16 +41,11 @@ runs:
     - id: first-attempt
       continue-on-error: true
       uses: anthropics/claude-code-action@v1
-      with: &claude
+      with:
         allowed_bots: renovate
         claude_code_oauth_token: ${{ inputs.claude_code_oauth_token }}
         github_token: ${{ inputs.github_token }}
-        prompt: |
-          REPO: ${{ github.repository }}
-          PR NUMBER: ${{ github.event.pull_request.number }}
-
-          Read .karkhana/${{ inputs.brief }} and follow it. The pull request is checked out in the working
-          directory. karkhana's main branch is checked out in .karkhana: the shared workflows this project calls.
+        prompt: ${{ steps.arguments.outputs.prompt }}
         claude_args: ${{ steps.arguments.outputs.claude_args }}
     - id: errored
       if: steps.first-attempt.outcome == 'failure' && steps.first-attempt.outputs.execution_file != ''
@@ -50,7 +55,12 @@ runs:
       run: node .karkhana/review/review-error-cli.js
     - if: steps.errored.outputs.retry == 'true'
       uses: anthropics/claude-code-action@v1
-      with: *claude
+      with:
+        allowed_bots: renovate
+        claude_code_oauth_token: ${{ inputs.claude_code_oauth_token }}
+        github_token: ${{ inputs.github_token }}
+        prompt: ${{ steps.arguments.outputs.prompt }}
+        claude_args: ${{ steps.arguments.outputs.claude_args }}
     - if: steps.first-attempt.outcome == 'failure' && steps.errored.outputs.retry != 'true'
       shell: bash
       run: |

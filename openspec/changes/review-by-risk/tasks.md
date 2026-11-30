@@ -64,8 +64,8 @@
 ## Pull request body
 
 - [x] Write `review/pull-request-body.js` test-first: a body passes with Testing, Risk and How to revert headings that
-  each have text; it names every missing or empty section. Result: 8 rule tests (levels and case, template
-  comments, Windows line endings) and 3 CLI tests
+  each have text; it names every missing or empty section. Result: 11 rule tests (levels and case, template
+  comments, fenced code, comments spanning sections, Windows line endings) and 3 CLI tests
 - [x] Add the reusable `.github/workflows/pull-request-body.yml`: bots pass unchecked, and an `edited` run gets its own
   concurrency group. Verify: a planted body without How to revert fails naming it; editing the body to add it passes
   with no cancelled run on the head commit; a Renovate pull request passes; merged. Result on 2026-11-30, plant #72

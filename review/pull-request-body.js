@@ -1,12 +1,16 @@
 const SECTIONS = ['Testing', 'Risk', 'How to revert'];
 const HEADING = /^#{1,6}\s+(.+?)\s*#*\s*$/;
-const TEMPLATE_COMMENT = /<!--[\s\S]*?-->/g;
+const FENCE = /^\s*(```|~~~)/;
+const COMMENT = /<!--[\s\S]*?(-->|$)/g;
 
 function sectionsOf(body) {
   const sections = new Map();
   let current;
-  for (const line of body.replaceAll('\r\n', '\n').split('\n')) {
-    const heading = line.match(HEADING);
+  let fence;
+  for (const line of body.replaceAll('\r\n', '\n').replace(COMMENT, '').split('\n')) {
+    const fenceMark = line.match(FENCE)?.[1];
+    if (fenceMark && (!fence || fence === fenceMark)) fence = fence ? undefined : fenceMark;
+    const heading = !fence && !fenceMark && line.match(HEADING);
     if (heading) {
       current = heading[1].toLowerCase();
       sections.set(current, '');
@@ -18,7 +22,7 @@ function sectionsOf(body) {
 }
 
 function hasText(text = '') {
-  return text.replace(TEMPLATE_COMMENT, '').trim() !== '';
+  return text.trim() !== '';
 }
 
 export function missingSections(body) {

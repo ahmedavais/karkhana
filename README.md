@@ -144,7 +144,8 @@ Add it as a job in the project's pull request workflow. It skips pull requests f
 ## Pull request body
 
 Fails a pull request whose body lacks a Testing, a Risk and a How to revert section, each a Markdown heading with
-text under it (`review/pull-request-body.js`). A template's `<!-- -->` comment left in place doesn't count as text.
+text under it (`review/pull-request-body.js`). Headings inside fenced code or a `<!-- -->` comment don't count, nor
+does a template's comment left in place as the text, so the check reads the body the way GitHub renders it.
 Pull requests opened by bots pass unchecked: Renovate's and a GitHub App's bodies are generated. The usual How to
 revert is `gh pr revert <number>`, which opens a pull request undoing a merged one. The check reads the body as it is
 when the job runs, not the copy in the event: a push's run can start after a later edit, and the event's copy would

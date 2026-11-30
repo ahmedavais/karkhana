@@ -59,3 +59,21 @@ test('a heading with its text left as a template comment is missing', () => {
 test('Windows line endings still count', () => {
   assert.deepEqual(missingSections(COMPLETE.replaceAll('\n', '\r\n')), []);
 });
+
+test('a heading inside a fenced code block is not a section', () => {
+  const body = '## Testing\n\n```sh\nnpm test\n# Risk\ngit status\n# How to revert\ngit revert HEAD\n```\n';
+
+  assert.deepEqual(missingSections(body), ['Risk', 'How to revert']);
+});
+
+test('a heading inside a tilde fence is not a section', () => {
+  const body = '## Testing\n\nok\n\n~~~\n# Risk\nlow\n~~~\n\n## How to revert\n\ngh pr revert\n';
+
+  assert.deepEqual(missingSections(body), ['Risk']);
+});
+
+test('headings inside a comment that spans sections are not sections', () => {
+  const body = '## Testing\n\nnpm test\n\n<!--\n## Risk\n\nLow, medium or high\n\n## How to revert\n\ngh pr revert <number>\n-->\n';
+
+  assert.deepEqual(missingSections(body), ['Risk', 'How to revert']);
+});

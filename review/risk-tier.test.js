@@ -39,6 +39,18 @@ for (const file of [
   'renovate.json',
   'default.json',
   '.github/risk-paths',
+  'AGENTS.md',
+  'CLAUDE.md',
+  'REVIEW.md',
+  'site/AGENTS.md',
+  '.jscpd.json',
+  '.habit-hooks/config.toml',
+  'vitest.config.ts',
+  'vitest.live.config.ts',
+  'playwright.config.ts',
+  'pytest.ini',
+  'src/claude/credentials.ts',
+  'src/infrastructure/keychain.ts',
 ]) {
   test(`a change to ${file} is high`, () => {
     assert.equal(tier({ files: ['README.md', file] }), 'high');

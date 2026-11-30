@@ -13,9 +13,17 @@ const HIGH_RISK_PATHS = [
   '**/.claude/settings.json',
   '**/renovate.json',
   'default.json',
+  '**/AGENTS.md',
+  '**/CLAUDE.md',
+  '**/REVIEW.md',
+  '**/.jscpd.json',
+  '**/.habit-hooks/**',
+  '**/vitest*.config.*',
+  '**/playwright.config.*',
+  '**/pytest.ini',
 ];
 
-const SENSITIVE_NAME = /(^|[-_.])(o?auth|secrets?|tokens?|billing|payments?)([-_.]|$)/i;
+const SENSITIVE_NAME = /(^|[-_.])(o?auth|secrets?|tokens?|credentials?|keychain|billing|payments?)([-_.]|$)/i;
 const INSTALL_OR_RELEASE_SCRIPT = /^(install|release)\b/i;
 
 const LOW_RISK_PATHS = ['openspec/**', '**/content/**'];

@@ -3,3 +3,7 @@ export function average(numbers) {
   for (let i = 0; i <= numbers.length; i++) total += numbers[i];
   return total / numbers.length;
 }
+
+export function largest(numbers) {
+  return numbers.sort()[numbers.length - 1];
+}

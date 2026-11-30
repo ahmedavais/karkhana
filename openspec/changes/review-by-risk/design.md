@@ -30,7 +30,8 @@ flowchart LR
 **Goals:**
 - A pull request's risk is set by what it changes, visible on the pull request, and only ever raised
 - Review depth follows that risk, and high risk gets a separate security review
-- A finding can't be ignored on the way to merging, and a silent review can't pass for a clean one
+- A finding a review posts can't be ignored on the way to merging, and a review that ends without a verdict is red
+  rather than looking clean
 - Each pull request says how it was tested, what could break and how to undo it
 
 **Non-Goals:**
@@ -63,13 +64,19 @@ could see or override the tier; karkhana defaults alone, since a project's own s
 
 - High: `.github/workflows/**`, `.github/actions/**`, deploy and hosting config (`wrangler.*`, `netlify.toml`,
   `vercel.json`, `Dockerfile`), install and release scripts, files whose names say auth, secret, token, billing or
-  payment, `.claude/settings.json`, `renovate.json` and `default.json`, every file in karkhana itself
+  payment, `.claude/settings.json`, `renovate.json` and `default.json`, `.github/risk-paths` itself, every file in
+  karkhana itself
 - Low: Markdown and other prose, content collections, images, and the `openspec/` folder, when every changed file is
   one of these
 - Medium: everything else
 
 A project adds high-risk globs in `.github/risk-paths`, one per line. It can only add to high; it can't make a default
 high path lower. The highest tier any changed file reaches is the pull request's tier.
+
+The CLI reads `.github/risk-paths` from the base branch, not from the pull request, the way the review reads its brief
+from karkhana's main. Otherwise a pull request could drop `src/auth/**` from the file and edit `src/auth/session.ts` in
+the same push and come out medium. A pull request that changes the file is high anyway, since the file is a default
+high path, and its new globs count from the next pull request on.
 
 ### The review reads the label
 
@@ -104,13 +111,19 @@ same rule, so a reviewed update with a finding waits for Ahmed. Ahmed chose this
 ### The summary is the verdict
 
 After each pass, `review/review-summary-cli.js` looks for a comment from the review's bot posted since the pass
-started that begins with a count (`No findings.` or `N findings`). Without one, the job fails, so a run that ended
-early or posted nothing is red.
+started that names its pass and begins with a count: `Adversarial review: No findings.` or `Security review: 2
+findings.` Without one, the job fails, so a run that ended early or posted nothing is red.
+
+The review isn't a required check, so this makes a silent review visible, not blocking. A pull request merged with no
+review requested, or while the weekly limit is used up, has no findings to block it. Ahmed's merge is the gate for
+those; any later rule that lets a pull request merge itself must require a passing verdict on its head commit.
 
 ### Round limits live in the brief
 
-The brief tells Claude to read the review comments already on the pull request and not repeat them. From the third
-review on, it reviews only the commits since its last summary. When the third review still has findings, its summary
+The brief tells Claude to read the review comments already on the pull request and not repeat them. A round is one
+adversarial pass, counted from the `Adversarial review:` summaries already posted; the security pass doesn't count, so
+a high-risk pull request's rounds match a medium one's. From the third round on, the adversarial pass reviews only the
+commits since its previous summary. When the third review still has findings, its summary
 asks the author to step back and reconsider the approach. Callers already review only on request, so a round is a
 deliberate request rather than every push.
 

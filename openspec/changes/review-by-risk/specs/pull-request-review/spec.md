@@ -8,8 +8,9 @@ merging, and what its description must say.
 ### Requirement: Every pull request carries a risk label from what it changes
 Each pull request SHALL carry exactly one of `risk: low`, `risk: medium` or `risk: high`, set from the paths it
 changes: high when any changed file matches karkhana's high-risk defaults or a glob in the project's
-`.github/risk-paths`, low when every changed file is prose, content, an image or OpenSpec material, and medium
-otherwise. The label SHALL only be raised, never lowered, whether it was set by a push or by hand.
+`.github/risk-paths` as it stands on the base branch, low when every changed file is prose, content, an image or
+OpenSpec material, and medium otherwise. Changing `.github/risk-paths` is itself high. The label SHALL only be raised,
+never lowered, whether it was set by a push or by hand.
 
 #### Scenario: A pull request that changes a workflow
 - **WHEN** a pull request changes a file under `.github/workflows/`
@@ -21,6 +22,11 @@ otherwise. The label SHALL only be raised, never lowered, whether it was set by 
 
 #### Scenario: A project's own sensitive path
 - **WHEN** a project lists `src/auth/**` in `.github/risk-paths` and a pull request changes `src/auth/session.ts`
+- **THEN** it is labeled `risk: high`
+
+#### Scenario: A pull request drops its own risky path
+- **WHEN** main's `.github/risk-paths` lists `src/auth/**`, and a pull request removes that line and changes
+  `src/auth/session.ts`
 - **THEN** it is labeled `risk: high`
 
 #### Scenario: A push removes the risky file
@@ -48,8 +54,8 @@ request SHALL also get a security review with its own brief, on Opus, posting fi
 - **THEN** it is reviewed like any high-risk pull request instead of being skipped as routine
 
 ### Requirement: A review always ends in a verdict
-Each review pass SHALL end with a summary comment that starts with its number of findings, or says `No findings.`
-A pass that posts no such comment SHALL fail its job.
+Each review pass SHALL end with a summary comment that names its pass and starts with its number of findings, or says
+`No findings.` A pass that posts no such comment SHALL fail its job.
 
 #### Scenario: A pass that posts nothing
 - **WHEN** Claude's run ends without posting a summary comment
@@ -72,18 +78,23 @@ require every review thread to be resolved before a pull request merges.
 - **THEN** that thread no longer blocks the merge
 
 ### Requirement: Reviews converge
-A review SHALL NOT repeat a finding already posted on the pull request. From the third review on, it SHALL review only
-the commits since its previous summary, and when the third review still has findings, its summary SHALL ask the author
+A review SHALL NOT repeat a finding already posted on the pull request. Rounds SHALL be counted by adversarial passes
+only, not security passes. From the third round on, the adversarial pass SHALL review only the commits since its
+previous summary, and when the third round still has findings, its summary SHALL ask the author
 to step back and reconsider the approach.
 
 #### Scenario: A second review after a partial fix
 - **WHEN** a finding from the first review is still unresolved at the second review
 - **THEN** the second review doesn't post it again
 
-#### Scenario: A third review with findings
-- **WHEN** the third review of a pull request finds a problem
-- **THEN** it reviews only the commits since the second review, and its summary asks the author to reconsider the
+#### Scenario: A third round with findings
+- **WHEN** the third adversarial pass on a pull request finds a problem
+- **THEN** it reviews only the commits since the second pass, and its summary asks the author to reconsider the
   approach
+
+#### Scenario: A high-risk pull request's second request
+- **WHEN** a `risk: high` pull request had one review with both passes, and a second review is requested
+- **THEN** the adversarial pass counts it as round two and reviews the whole diff
 
 ### Requirement: The review follows the project's REVIEW.md
 When a project has `REVIEW.md` at its root, the review SHALL read it after `AGENTS.md` and follow it.

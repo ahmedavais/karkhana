@@ -9,10 +9,13 @@
 
 ## Risk label
 
-- [ ] Write `review/risk-tier.js` test-first: changed paths plus the project's `.github/risk-paths` give low, medium or
-  high, using the defaults in design.md; a project glob only adds to high; the result never goes below a current label
+- [ ] Write `review/risk-tier.js` test-first: changed paths plus the base branch's `.github/risk-paths` give low,
+  medium or high, using the defaults in design.md; a project glob only adds to high; changing `.github/risk-paths` is
+  high; the result never goes below a current label
 - [ ] Write `review/risk-tier-cli.js` test-first against a real temporary file list: it reads the changed files and the
-  current labels, prints the tier and sets the label, raising only
+  current labels, reads `.github/risk-paths` from the base branch, prints the tier and sets the label, raising only.
+  Verify: a fixture repo whose pull request drops a glob from `.github/risk-paths` and edits a file it matched comes
+  out high
 - [ ] Add the reusable `.github/workflows/risk-tier.yml` and call it from karkhana's own CI. Document the defaults and
   `.github/risk-paths` in `README.md` and `AGENTS.md`. Verify: a planted pull request changing only a Markdown file
   gets `risk: low`; a push adding a workflow change raises it to `risk: high`; a push removing that change leaves it
@@ -30,13 +33,14 @@
 ## Verdicts and convergence
 
 - [ ] Write `review/review-summary.js` and its CLI test-first: given the comments posted since a pass started, pass
-  when one from the review's bot starts with a count or `No findings.`, fail otherwise. Run it after each pass.
-  Verify: fixtures with no comment, a comment from another author and a comment without a count all fail; a live run
-  posts its summary and passes; merged
+  when one from the review's bot names the pass and starts with a count or `No findings.`, fail otherwise. Run it
+  after each pass. Verify: fixtures with no comment, a comment from another author, a comment without a count and the
+  other pass's summary all fail; a live run posts its summary and passes; merged
 - [ ] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
-  review only commits since the last summary from the third review on, and ask the author to step back when the
-  third review has findings. Describe `REVIEW.md` in the README. Verify: on a planted pull request with one finding
-  left unresolved, a second requested review doesn't repeat it; merged
+  count rounds by `Adversarial review:` summaries only, review only commits since the previous summary from the third
+  round on, and ask the author to step back when the third round has findings. Describe `REVIEW.md` in the README.
+  Verify: on a planted pull request with one finding left unresolved, a second requested review doesn't repeat it; a
+  high-risk plant's second request reviews the whole diff; merged
 
 ## Pull request body
 

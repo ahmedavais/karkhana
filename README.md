@@ -173,6 +173,24 @@ Renovate edits its body right after every push, and Renovate reads a cancelled r
 an update would never merge itself. So an `edited` run gets a concurrency group of its own: it never cancels a run
 and nothing cancels it. A push still cancels the older push run.
 
+## Adopting review by risk
+
+A project that already calls the adversarial review takes on the rest in one pull request:
+
+- Add the `risk-tier` job (see Risk tier) to the workflow that runs on its pull requests
+- Add the body check workflow (see Pull request body)
+- Optionally, list its own high-risk paths in `.github/risk-paths`: auth, payment and deploy code
+- Optionally, start a `REVIEW.md` once a finding comes back a second time
+- In the project's ruleset for main, require the `sections / sections` check and turn on "Require conversation
+  resolution before merging" (`required_review_thread_resolution`), so a finding blocks the merge until it's fixed or
+  resolved with a reason. Renovate's automerge waits on the same rule
+
+The pull request that adopts it should itself say how it was tested, its risk and how to revert it. The usual revert
+is `gh pr revert <number>`.
+
+karkhana follows all of this itself: `.github/workflows/body-check.yml`, the risk tier job in its CI, a
+`.github/risk-paths` of `**`, and a ruleset that requires the body check and resolved threads.
+
 ## Duplication
 
 Fails when a change adds duplicated code: a pull request is compared with its base branch, a push with the commit

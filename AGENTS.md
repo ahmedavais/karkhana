@@ -4,7 +4,8 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 
 - Public repo: generic machinery only. Never add a project's URLs, content, secrets or anything from a private repo
 - Projects call workflows at `@main`, so a broken change breaks every project's runs at once. Keep changes small
-- main only takes pull requests with actionlint and the package tests passing (ruleset). `.github/workflows/review.yml`
+- main only takes pull requests with actionlint, the package tests, the Renovate validator and the body check
+  passing, and every review thread resolved (ruleset). `.github/workflows/review.yml`
   has karkhana's own pull requests reviewed with the shared adversarial review, which asks whether a change lets any
   project's checks pass while checking less
 - Keep automatic reviews on non-draft PR pushes in this repository because its shared checks reach every caller at

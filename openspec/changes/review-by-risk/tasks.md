@@ -49,27 +49,15 @@
   other pass's summary all fail; a live run posts its summary and passes; merged. Result: 8 rule tests and 2 CLI
   tests against real temporary files; live on plant #70 both passes posted named summaries and the check passed
 - [x] Extend `briefs/adversarial-review.md`: read `REVIEW.md` after `AGENTS.md`, don't repeat findings already posted,
-  count rounds by `Adversarial review:` summaries only, review only commits since the previous summary from the third
-  round on, and ask the author to step back when the third round has findings. Describe `REVIEW.md` in the README.
-  Verify: on a planted pull request with one finding left unresolved, a second requested review doesn't repeat it; a
-  high-risk plant's second request reviews the whole diff; merged. Result on 2026-11-30, plant #70 (high, both
-  passes): round one posted the title injection once, and the security pass named it as already posted instead of
-  repeating it. After a push renaming the workflow, round two of both passes said "Round 2", posted no new inline
-  finding, and the plant kept its single thread. The briefs read inline findings through
-  `gh api repos/<repo>/pulls/<number>/comments`, which `run-claude` allows for that pull request only, since
-  `gh pr view --comments` shows summaries but not inline comments. #71's review then found three gaps: rounds and
-  repeats trusted any commenter, the listing stopped at 30 findings, and round three had no way to see a commit range.
-  The briefs now trust only `github-actions[bot]`, read with `gh api --paginate`, and may run `git log` and `git diff`.
-  Plant #73 (medium, one pass) then ran three rounds with a new bug per push: each round posted only the new bug,
-  named the earlier ones as already posted, and round three ended "This is round 3 with findings. Step back and
-  reconsider the approach before another round." The run log doesn't show Claude's own commands, so whether round
-  three read `git diff` rather than the whole diff is inferred from its findings, not seen. The next review showed
-  `git log` and `git diff` can write files through `--output`, and that `--until` trusts dates the author sets. So
-  Claude lost its git commands: `review/review-rounds.js` counts the bot's summaries, each summary ends with
-  `Reviewed <head>`, and from round three on the workflow writes the diff since that commit to a file Claude reads.
-  Plant #75 then ran rounds one to three, with the workflow log reading "Round 3, reviewing only the changes since
-  0a75b7e"; rounds two and three failed their verdict on "1 new finding", which the check now accepts, along with
-  "No new findings.", and the briefs spell out the count. A re-run as round five passed
+  review the whole pull request every round, count rounds by `Adversarial review:` summaries, and ask the author to
+  step back when the third round has findings. Describe `REVIEW.md` in the README. Verify: on a planted pull request
+  with one finding left unresolved, a second requested review doesn't repeat it; a third round with findings asks the
+  author to step back; merged. Result on 2026-11-30: on high plant #70, round one posted the title injection once and
+  the security pass named it as already posted; round two posted nothing new. The briefs read inline findings with
+  `gh api --paginate repos/<repo>/pulls/<number>/comments`, which `run-claude` allows for that pull request only.
+  Narrowing round three to new commits was built three ways and dropped (design.md, "Round limits live in the
+  brief"): plants #73 and #75 proved it ran, and #71's reviews proved each version could be gamed. The verdict check
+  accepts "1 new finding" and "No new findings.", which later rounds wrote on #75
 
 ## Pull request body
 

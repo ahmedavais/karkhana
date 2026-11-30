@@ -122,10 +122,16 @@ those; any later rule that lets a pull request merge itself must require a passi
 
 The brief tells Claude to read the review comments already on the pull request and not repeat them. A round is one
 adversarial pass, counted from the `Adversarial review:` summaries already posted; the security pass doesn't count, so
-a high-risk pull request's rounds match a medium one's. From the third round on, the adversarial pass reviews only the
-commits since its previous summary. When the third review still has findings, its summary
-asks the author to step back and reconsider the approach. Callers already review only on request, so a round is a
-deliberate request rather than every push.
+a high-risk pull request's rounds match a medium one's. When the third round still has findings, its summary asks the
+author to step back and reconsider the approach. Callers already review only on request, so a round is a deliberate
+request rather than every push.
+
+Every round reviews the whole pull request. The first plan narrowed round three on to the commits since the previous
+summary, and three tries at it each left a hole: the model with git could write files through `--output`, commit
+dates are the author's to set, and wherever the last reviewed commit was kept, a workflow the pull request adds posts
+as `github-actions[bot]` too and could forge earlier rounds, shrinking its own review. Nothing a review writes to a
+pull request is out of that pull request's reach. Ahmed chose to drop narrowing on 2026-11-30; a forged summary now
+brings the step-back note early at most. Later rounds on a large pull request cost more, and rounds are on request.
 
 ### REVIEW.md
 

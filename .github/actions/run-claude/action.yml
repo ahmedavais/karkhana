@@ -12,10 +12,6 @@ inputs:
     description: The model to run, such as opus. Empty leaves the action's default
     required: false
     default: ''
-  context:
-    description: Lines added to the prompt, such as the review round
-    required: false
-    default: ''
   claude_code_oauth_token:
     required: true
   github_token:
@@ -29,17 +25,13 @@ runs:
       env:
         BRIEF: ${{ inputs.brief }}
         MODEL: ${{ inputs.model }}
-        CONTEXT: ${{ inputs.context }}
         REPO: ${{ github.repository }}
         PR: ${{ github.event.pull_request.number }}
-        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       run: |
         {
           echo 'prompt<<PROMPT'
           echo "REPO: $REPO"
           echo "PR NUMBER: $PR"
-          echo "HEAD: $HEAD_SHA"
-          if [ -n "$CONTEXT" ]; then echo "$CONTEXT"; fi
           echo
           echo "Read .karkhana/$BRIEF and follow it. The pull request is checked out in the working"
           echo "directory. karkhana's main branch is checked out in .karkhana: the shared workflows this project calls."

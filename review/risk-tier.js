@@ -11,6 +11,7 @@ const HIGH_RISK_PATHS = [
   '**/vercel.json',
   '**/Dockerfile',
   '**/.claude/**',
+  '**/.agents/**',
   '**/renovate.json',
   'default.json',
   '**/AGENTS.md',

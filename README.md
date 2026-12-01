@@ -359,8 +359,14 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      checks: read
+      statuses: read
     uses: ahmedavais/karkhana/.github/workflows/stalled-update-alarm.yml@main
 ```
+
+It reads each pull request's checks, which a private repository's token can do only with `checks: read` and
+`statuses: read`. Grant them in the caller before the shared workflow asks for them: a called workflow can't get more
+than its caller grants, and asking for more fails the run at startup.
 
 Renovate reads the preset from karkhana's main, so a policy change reaches every project at once. The
 `validate-renovate` job checks the preset on every pull request.

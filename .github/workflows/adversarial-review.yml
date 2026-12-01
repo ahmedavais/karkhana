@@ -38,6 +38,13 @@ jobs:
           CURRENT_LABELS="$(gh pr view "$PR" --json labels --jq '.labels[].name')"
           export CHANGED_FILES CURRENT_LABELS
           node .karkhana/review/risk-tier-cli.js
+      - env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          rm -rf .karkhana-rules && mkdir .karkhana-rules
+          for rules in AGENTS.md REVIEW.md; do
+            if git cat-file -e "$BASE_REF:$rules" 2>/dev/null; then git show "$BASE_REF:$rules" > ".karkhana-rules/$rules"; fi
+          done
       - id: scope
         env:
           GH_TOKEN: ${{ github.token }}

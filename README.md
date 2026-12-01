@@ -86,8 +86,10 @@ through GitHub's API that names Renovate as author; it guards against mistakes, 
 
 The brief lives here, in `briefs/adversarial-review.md`, read from karkhana's main branch, so a pull request can't
 rewrite it. The review takes the project's `AGENTS.md` and `REVIEW.md` from the base branch too: the workflow copies
-them into `.karkhana-rules/` before Claude runs, so a pull request that edits them can't change what the review looks
-for or skips. Its edits to them are part of the diff, and a loosened rule there is always a finding. The project's `AGENTS.md` supplies its checks and conventions, and karkhana's workflows are
+them into `.karkhana-rules/` before Claude runs, following symlinks, and removes every `CLAUDE.md`, `CLAUDE.local.md`
+and `.claude/` from the pull request's checkout, which Claude Code would otherwise load as instructions and settings. So
+a pull request that edits them can't change what the review looks for or skips. Its edits are still in the diff, and a
+loosened rule there is always a finding. The project's `AGENTS.md` supplies its checks and conventions, and karkhana's workflows are
 checked out beside the project so the reviewer can see what a calling workflow runs.
 
 The project provides an `AGENTS.md` and a `CLAUDE_CODE_OAUTH_TOKEN` secret, made with `claude setup-token`:

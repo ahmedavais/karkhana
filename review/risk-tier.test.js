@@ -54,6 +54,7 @@ for (const file of [
   '.claude/skills/review/SKILL.md',
   '.claude/agents/reviewer.md',
   '.claude/commands/ship.md',
+  '.agents/skills/openspec-explore/SKILL.md',
   'site/eslint.config.mjs',
   '.eslintrc.json',
   'src/claude/credentials.ts',

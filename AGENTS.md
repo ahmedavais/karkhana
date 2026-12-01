@@ -29,6 +29,9 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - `updates/downgrade-guard.js` decides which direct dependencies a Renovate pull request moves to an older locked
   version, and `updates/version-order.js` orders versions the way semver does, so the guard needs no `npm ci`. The
   downgrade guard workflow runs the CLI from karkhana's main checkout, so a change reaches callers only once merged
+- `review/review-rules-cli.js` runs before Claude reviews: it copies the base branch's `AGENTS.md` and `REVIEW.md`
+  into `.karkhana-rules/`, following symlinks, and removes every `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` from the
+  pull request's checkout, so a pull request can't instruct its own review
 - `review/risk-tier.js` decides a pull request's risk label from its changed files and the base branch's
   `.github/risk-paths`; `.github/workflows/risk-tier.yml` runs its CLI from karkhana's main checkout and sets the
   label, raising only. karkhana's own `.github/risk-paths` is `**`, so every pull request here is high

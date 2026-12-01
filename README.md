@@ -85,8 +85,11 @@ by name, so the skip doesn't read what changed inside one, and someone with writ
 through GitHub's API that names Renovate as author; it guards against mistakes, not against the repo's own writers.
 
 The brief lives here, in `briefs/adversarial-review.md`, read from karkhana's main branch, so a pull request can't
-rewrite it. A pull request can still edit the project's `AGENTS.md`, so the brief treats any rule loosened there as a
-finding. The project's `AGENTS.md` supplies its checks and conventions, and karkhana's workflows are
+rewrite it. The review takes the project's `AGENTS.md` and `REVIEW.md` from the base branch too: the workflow copies
+them into `.karkhana-rules/` before Claude runs, following symlinks, and removes every `CLAUDE.md`, `CLAUDE.local.md`
+and `.claude/` from the pull request's checkout, which Claude Code would otherwise load as instructions and settings. So
+a pull request that edits them can't change what the review looks for or skips. Its edits are still in the diff, and a
+loosened rule there is always a finding. The project's `AGENTS.md` supplies its checks and conventions, and karkhana's workflows are
 checked out beside the project so the reviewer can see what a calling workflow runs.
 
 The project provides an `AGENTS.md` and a `CLAUDE_CODE_OAUTH_TOKEN` secret, made with `claude setup-token`:
@@ -124,8 +127,8 @@ Labels each pull request `risk: low`, `risk: medium` or `risk: high` from the fi
 match their depth to the risk. `review/risk-tier.js` holds the rules:
 
 - High: workflows and actions under `.github/`, `.github/risk-paths`, deploy config (`wrangler.*`, `netlify.toml`,
-  `vercel.json`, `Dockerfile`), everything under `.claude/` (settings, rules, skills, agents and commands, which Claude Code loads from the checkout
-  it reviews), `renovate.json`, karkhana's `default.json`, the files the
+  `vercel.json`, `Dockerfile`), everything under `.claude/` and `.agents/` (settings, rules, skills, agents and commands, which Claude Code and
+  Codex load as instructions), `renovate.json`, karkhana's `default.json`, the files the
   reviewer and agents take their rules from (`AGENTS.md`, `CLAUDE.md`, `REVIEW.md`), check config that can switch a
   check off (`.jscpd.json`, `.habit-hooks/`, ESLint config, `vitest*.config.*`, `playwright.config.*`, `pytest.ini`), any path with a
   part named auth, oauth, secret, token, credentials, keychain, billing or payment (`src/auth/`, `api-tokens.json`,

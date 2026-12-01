@@ -38,6 +38,9 @@ jobs:
           CURRENT_LABELS="$(gh pr view "$PR" --json labels --jq '.labels[].name')"
           export CHANGED_FILES CURRENT_LABELS
           node .karkhana/review/risk-tier-cli.js
+      - env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node .karkhana/review/review-rules-cli.js
       - id: scope
         env:
           GH_TOKEN: ${{ github.token }}

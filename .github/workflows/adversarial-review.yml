@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ahmedavais/karkhana
-          ref: main
+          ref: claude/review-md-guard
           path: .karkhana
       - uses: actions/setup-node@v7
         with:

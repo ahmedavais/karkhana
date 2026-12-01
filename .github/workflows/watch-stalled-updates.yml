@@ -13,4 +13,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      checks: read
+      statuses: read
     uses: ./.github/workflows/stalled-update-alarm.yml

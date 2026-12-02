@@ -30,10 +30,11 @@ pull request's. Don't repeat what those checks would catch. Look for what they c
   them before judging a workflow that calls one
 - Merges that stall: a change to a workflow's triggers, `concurrency`, `if:` or job names can leave a check run on the
   head commit cancelled, pending or missing. Renovate merges an update only once every check run on its head commit
-  has passed, been skipped or come back neutral, and a required check that never reports blocks the merge. For each
-  trigger, concurrency group or condition the diff adds or changes, walk through a bot that pushes and then edits the
-  pull request, a push that lands while a run is going, and an event that never fires. A sequence that ends with a
-  cancelled or missing run on the head commit is a finding
+  has passed, been skipped or come back neutral, and a required check that never reports blocks the merge. A later
+  run on the same commit doesn't replace a cancelled one: both stay on the commit, and the cancelled one still counts.
+  For each trigger, concurrency group or condition the diff adds or changes, walk through a bot that pushes and then
+  edits the pull request, a push that lands while a run is going, and an event that never fires. A sequence that
+  ends with a cancelled or missing run on the head commit is a finding
 
 When the pull request is to karkhana itself, `.karkhana/` holds its main branch. Every project calls these workflows
 at `@main`, so ask of each change: could it make any project's checks or alarms pass while checking less? Name the

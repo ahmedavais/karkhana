@@ -76,4 +76,4 @@ jobs:
     if: failure()
     permissions:
       pull-requests: write
-    uses: ahmedavais/karkhana/.github/workflows/failed-update-alarm.yml@main
+    uses: ahmedavais/karkhana/.github/workflows/failed-update-alarm.yml@plant/review-failure-alarm

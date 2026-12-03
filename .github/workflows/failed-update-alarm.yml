@@ -8,12 +8,8 @@ permissions:
 
 jobs:
   assign-owner:
-    if: github.event.pull_request.user.login == 'renovate[bot]'
     runs-on: ubuntu-latest
     steps:
-      - run: gh pr edit "$PULL_REQUEST" --repo "$REPOSITORY" --add-assignee "$OWNER"
+      - run: echo "The alarm would assign pull request $PULL_REQUEST"
         env:
-          GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
-          REPOSITORY: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}

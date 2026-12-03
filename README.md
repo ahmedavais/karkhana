@@ -333,7 +333,8 @@ jobs:
     uses: ahmedavais/karkhana/.github/workflows/failed-update-alarm.yml@main
 ```
 
-`needs` lists every other job in the workflow.
+`needs` lists every other job in the workflow. The adversarial review runs in its own workflow, so karkhana's review
+workflow calls the same alarm when its review job fails; a project needs nothing more for that.
 
 ### Stalled update alarm
 

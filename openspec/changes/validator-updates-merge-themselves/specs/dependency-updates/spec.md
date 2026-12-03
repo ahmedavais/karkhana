@@ -13,8 +13,12 @@ because it runs with read-only access and no secrets.
 
 #### Scenario: A newer Renovate config validator
 - **WHEN** the Renovate config validator pinned in karkhana's CI has a patch or minor release at least 14 days old, and
-  every check on its pull request has passed
+  every check on its pull request has passed with no review thread open
 - **THEN** the pull request, with only that update, merges without anyone acting
+
+#### Scenario: A Renovate config validator update the review questions
+- **WHEN** a review pass leaves an open thread on a Renovate config validator update whose checks have passed
+- **THEN** the pull request stays open, and the stalled update alarm assigns it to Ahmed after three days
 
 #### Scenario: A new major Renovate config validator
 - **WHEN** the Renovate config validator has a new major release

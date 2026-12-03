@@ -43,8 +43,8 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
   in each project, so like the downgrade guard a change reaches callers only once merged
 - `default.json` is the Renovate preset every project follows from main, like the workflows. `validate-renovate` checks
   it; a broken preset would stop updates in every project at once
-- `.github/workflows/ci.yml` lints every workflow with actionlint and runs `npm test`. Prove a new check by planting a
-  failure first
+- `.github/workflows/ci.yml` lints every workflow with actionlint and runs `npm test`, and calls the failed update
+  alarm when any of its jobs fails on a Renovate pull request. Prove a new check by planting a failure first
 - actionlint checks an action's inputs only for versions in its catalog. Its 1.7.12 catalog has no `@v7` actions,
   so a misspelled input to `actions/setup-node@v7` passes lint (proven with a plant that `@v4` failed on)
 - The map of which check runs in which project lives in dev-scripts (private), not here

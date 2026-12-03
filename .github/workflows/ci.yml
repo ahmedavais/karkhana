@@ -43,3 +43,10 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npx --yes --package renovate@44.254.1 renovate-config-validator --strict default.json renovate.json
+
+  failed-update-alarm:
+    needs: [lint-workflows, test, risk-tier, downgrade-guard, validate-renovate]
+    if: failure()
+    permissions:
+      pull-requests: write
+    uses: ./.github/workflows/failed-update-alarm.yml

@@ -77,6 +77,29 @@
       ],
       "groupName": "workflow tools",
       "automerge": false
+    },
+    {
+      "description": [
+        "The Renovate config validator in karkhana's CI runs with read-only access and no secrets"
+      ],
+      "matchRepositories": [
+        "ahmedavais/karkhana"
+      ],
+      "matchFileNames": [
+        ".github/workflows/ci.yml"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "renovate"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "renovate config validator",
+      "automerge": true
     }
   ],
   "customManagers": [

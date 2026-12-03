@@ -303,7 +303,9 @@ update:
   an update still open and unassigned three days after it opened. Nothing else asks for attention, and no issue lists
   pending updates
 - Tool versions pinned inside workflow commands (`npx --yes <tool>@<version>`, `docker run <image>:<version>`) are
-  proposed in a pull request of their own that never merges itself: every project runs these workflows at `@main`
+  proposed in a pull request of their own that never merges itself: every project runs these workflows at `@main`.
+  The exception is the Renovate config validator in karkhana's CI, which runs with read-only access and no secrets:
+  its patch and minor updates merge themselves, in a pull request of their own
 - Commits start with `ci:`, or `fix:` for a security fix
 
 A project opts in only once CI runs on its pull requests: with no checks, Renovate leaves an update open and tells no

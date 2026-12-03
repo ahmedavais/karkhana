@@ -16,8 +16,7 @@ karkhana's `adversarial-review.yml` at main, so the alarm never sees a review th
   routine succeeds, and an open thread fails no check, so neither raises the alarm. The alarm's own job still acts
   only on pull requests opened by Renovate's bot
 - Prove it with a planted failure: a throwaway pull request whose caller points at this branch and whose review job
-  fails on purpose. The alarm job runs, and its assign step is skipped because a person opened the pull request. A
-  run without the plant shows the alarm job skipped
+  fails on purpose. The alarm job runs, and its assign step is skipped because a person opened the pull request
 
 ## Risks / Trade-offs
 

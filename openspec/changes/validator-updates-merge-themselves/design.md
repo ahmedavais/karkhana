@@ -23,10 +23,10 @@ automerge for them, because every project runs karkhana's workflows at main. The
   any of its own updates that merge themselves, the weekly group included, told nobody until the stalled update alarm
   three days later. karkhana's CI now calls the failed update alarm like every project's does, so a validator release
   that rejects a valid preset fails `validate-renovate` and comes to Ahmed within minutes
-- Every karkhana pull request is high risk, so both review passes run on each validator update. The review is its
-  own workflow, outside CI, so the failed update alarm doesn't cover it, as in every project. A review that fails, or
-  that leaves an open thread, holds the update without anyone being told, until the stalled update alarm assigns it
-  after three days. A validator pin a few days late costs nothing, so the review stays as it is
+- Every karkhana pull request is high risk, so both review passes run on each validator update. A review that fails
+  raises the failed update alarm, since `review-failure-alarm`. A review that leaves an open thread fails no check, so
+  it holds the update without anyone being told until the stalled update alarm assigns it after three days. A
+  validator pin a few days late costs nothing, so the review stays as it is
 - A validator release that accepts an invalid preset would let a later broken preset through. The 14-day release age
   and Renovate's own release testing make that unlikely, and a broken preset would show as missing updates in every
   project

@@ -30,9 +30,9 @@ and a pull request from a fork SHALL NOT start a review.
 - **THEN** a review runs
 
 ### Requirement: A review retries a transient error, never a usage limit
-A review pass whose Claude run ends in an error SHALL run once more, unless the error says a usage limit was reached,
-in which case the pass SHALL fail without retrying. A run that finishes without an error, or ends for another reason
-such as running out of turns, SHALL NOT be retried.
+A review pass whose Claude run finishes with an error returned by the API SHALL run once more, unless the error says a
+usage limit was reached, in which case the pass SHALL fail without retrying. Every other failure SHALL fail the pass
+without retrying: a run that breaks while executing, a setup failure before Claude runs, or a run out of turns.
 
 #### Scenario: A server overload
 - **WHEN** a review pass's run ends with an overloaded server error
@@ -49,3 +49,7 @@ such as running out of turns, SHALL NOT be retried.
 #### Scenario: A limit named late in a long message
 - **WHEN** the usage limit appears past the first 300 characters of the error
 - **THEN** the pass still fails without running again
+
+#### Scenario: A setup failure
+- **WHEN** a review pass fails before Claude runs, such as a setup error
+- **THEN** the pass fails without running again

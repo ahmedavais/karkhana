@@ -1,8 +1,8 @@
 # pull-request-review Specification
 
 ## Purpose
-How a pull request's risk is set from what it changes, how deeply it is reviewed for that risk, what keeps it from
-merging, and what its description must say.
+How a pull request's risk is set from what it changes, when karkhana's own review runs, how deeply a pull request is
+reviewed for its risk, which review errors are retried, what keeps it from merging, and what its description must say.
 
 ## Requirements
 
@@ -123,3 +123,48 @@ the check without cancelling a run for a pushed commit.
 #### Scenario: A body fixed by editing
 - **WHEN** the author adds the missing section by editing the body
 - **THEN** the check runs again and passes, and no run on the head commit ends cancelled
+
+### Requirement: karkhana reviews its own pull requests when they are ready or asked for
+A pull request to karkhana SHALL be reviewed when it opens, is reopened, becomes ready for review, gets a push, or
+gets the `review-requested` label, as long as it is not a draft. A draft and any other label SHALL NOT start a review.
+
+#### Scenario: A draft opens
+- **WHEN** a draft pull request opens
+- **THEN** no review runs
+
+#### Scenario: A draft becomes ready
+- **WHEN** a draft pull request is marked ready for review
+- **THEN** a review runs
+
+#### Scenario: A push to a pull request
+- **WHEN** a commit is pushed to a pull request that is not a draft
+- **THEN** a review runs
+
+#### Scenario: Another label
+- **WHEN** a pull request gets a label other than `review-requested`
+- **THEN** no review runs
+
+#### Scenario: A review is asked for
+- **WHEN** a pull request that is not a draft gets the `review-requested` label
+- **THEN** a review runs
+
+### Requirement: A review retries a transient error, never a usage limit
+A review pass whose Claude run ends in an error SHALL run once more, unless the error says a usage limit was reached,
+in which case the pass SHALL fail without retrying. A run that finishes without an error, or ends for another reason
+such as running out of turns, SHALL NOT be retried.
+
+#### Scenario: A server overload
+- **WHEN** a review pass's run ends with an overloaded server error
+- **THEN** the pass runs once more
+
+#### Scenario: A temporary HTTP 429
+- **WHEN** a review pass's run ends with a temporary HTTP 429
+- **THEN** the pass runs once more
+
+#### Scenario: A usage limit
+- **WHEN** a review pass's run ends saying a weekly, session, rolling-window or model-specific usage limit was reached
+- **THEN** the pass fails without running again
+
+#### Scenario: A limit named late in a long message
+- **WHEN** the usage limit appears past the first 300 characters of the error
+- **THEN** the pass still fails without running again

@@ -1,8 +1,13 @@
 ## ADDED Requirements
 
 ### Requirement: karkhana reviews its own pull requests when they are ready or asked for
-A pull request to karkhana SHALL be reviewed when it opens, is reopened, becomes ready for review, gets a push, or
-gets the `review-requested` label, as long as it is not a draft. A draft and any other label SHALL NOT start a review.
+A pull request to karkhana from one of its own branches SHALL be reviewed when it opens, is reopened, becomes ready
+for review, gets a push, or gets the `review-requested` label, as long as it is not a draft. A draft, any other label,
+and a pull request from a fork SHALL NOT start a review.
+
+#### Scenario: A pull request from a fork
+- **WHEN** a pull request that is not a draft opens from a fork of karkhana
+- **THEN** no review runs
 
 #### Scenario: A draft opens
 - **WHEN** a draft pull request opens

@@ -26,6 +26,10 @@
 - Measured on 2026-10-30: pushing `19545ac` started review run 41086808604, proving the restored synchronize trigger. CI run 41086808318 passed lint-workflows, test, and validate-renovate. The review failed on the provider's weekly quota and the current main workflow retried it once; the PR's policy is not active until merge.
 - Measured on 2026-10-30: the CLI integration fixture now uses the observed `You've hit your weekly limit` message and verifies that this branch writes retry=false while keeping the warning. All 37 tests and actionlint 1.7.12 pass.
 
-## Blocked
+## Merged
 
-- The final automated review could not complete because Claude's weekly quota is exhausted. PR #33 is a draft to avoid quota-bound attempts on evidence-only pushes. Its [checks](https://github.com/ahmedavais/karkhana/pull/33/checks) show the current status; the failed review is [run 41086808604](https://github.com/ahmedavais/karkhana/actions/runs/41086808604). Mark ready when the review can run again. Do not merge as part of this task.
+- Ahmed merged karkhana#33 on 2026-10-30 without a final review: the last pass failed on the weekly quota, after the
+  two earlier rounds' findings (quota variants, the dropped push trigger) were fixed. Archived on 2026-12-04, with a
+  proposal and spec deltas written then from the merged behavior, so the specs describe when karkhana's review runs
+  and which errors it retries. Projects' callers still review every push; adopting the template there is tracked in
+  the private factory map

@@ -23,8 +23,13 @@ push rather than added again.
 - **THEN** the existing comment shows the new preview URL and no second comment is added
 
 #### Scenario: The preview upload fails
-- **WHEN** Cloudflare rejects the preview upload, for example because the token expired
+- **WHEN** Cloudflare rejects the preview upload, for example because the token expired, or the upload succeeds but
+  wrangler prints no preview URL
 - **THEN** the `site / preview` check fails instead of passing without a comment
+
+#### Scenario: A pull request with many comments
+- **WHEN** a pull request's preview comment comes after its first 30 comments
+- **THEN** a new push still updates that comment and adds no second one
 
 #### Scenario: A pull request from a fork
 - **WHEN** a pull request comes from a fork

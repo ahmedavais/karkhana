@@ -204,6 +204,36 @@ is `gh pr revert <number>`.
 karkhana follows all of this itself: `.github/workflows/body-check.yml`, the risk tier job in its CI, a
 `.github/risk-paths` of `**`, and a ruleset that requires the body check and resolved threads.
 
+## Site pipeline
+
+Verifies a static site on Cloudflare Workers, uploads a preview for each pull request, and deploys main. A pull
+request from a branch of the site's own repository gets one comment with its preview URL, updated on each push; a
+pull request from a fork gets verify only. A push to main deploys the build verify made in the same run.
+
+The project provides `.nvmrc`, `package-lock.json`, a wrangler config and an `npm run verify` script that checks the
+site and leaves the build in `dist/`. Playwright's Chromium is installed before it runs. What verify checks is the
+project's to decide: a step added to the script runs in CI with no change here.
+
+It's called as a job named `site`, with the two Cloudflare secrets passed by name rather than `secrets: inherit`, so
+karkhana never receives the project's other secrets:
+
+```yaml
+jobs:
+  site:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ahmedavais/karkhana/.github/workflows/site-pipeline.yml@main
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+```
+
+The project's `production` environment applies to the deploy job. The checks are named `site / verify`,
+`site / preview` and `site / deploy`; require `site / verify` on main. Deploy waits only for verify, so a project
+that also runs the duplication gate requires it on main too, which makes every deployed commit one that passed it on
+its pull request.
+
 ## Duplication
 
 Fails when a change adds duplicated code: a pull request is compared with its base branch, a push with the commit

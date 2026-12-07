@@ -15,6 +15,11 @@
   (measured 2026-12-07), so nothing extra reaches karkhana today, but README and the spec claim more than the
   workflow guarantees. Either move the environment out of the shared workflow or state the limit and keep production
   environments free of secrets. Verify: the README and spec say what the workflow guarantees
+- [ ] Follow-up from #93's sixth review: the workflow runs `npx wrangler`, which fetches the newest wrangler from the
+  registry when a site doesn't list it in its own dependencies, bypassing the lock file, Renovate's release age and
+  the downgrade guard while holding the Cloudflare token. Both sites list wrangler in `devDependencies` (measured
+  2026-12-07), so they're pinned today. Run it with `npx --no-install` and name wrangler in the README's caller
+  contract. Verify: a site without wrangler in its dependencies fails preview instead of fetching one
 
 ## agile-7.com calls it
 

@@ -215,9 +215,19 @@ site and leaves the build in `dist/`. Playwright's Chromium is installed before 
 project's to decide: a step added to the script runs in CI with no change here.
 
 It's called as a job named `site`, with the two Cloudflare secrets passed by name rather than `secrets: inherit`, so
-karkhana never receives the project's other secrets:
+karkhana never receives the project's other secrets. The caller's `concurrency` cancels a run when a newer one
+starts on the same branch, so an older build can't deploy after a newer one; keep it:
 
 ```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   site:
     permissions:

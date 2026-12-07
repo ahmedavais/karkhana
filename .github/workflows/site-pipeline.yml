@@ -48,6 +48,7 @@ jobs:
           name: dist
           path: dist
       - id: upload
+        shell: bash
         run: |
           npx wrangler versions upload --preview-alias "pr-$PULL_REQUEST" | tee out.txt
           echo "url=$(grep -oE 'https://pr-[^ ]+\.workers\.dev' out.txt | head -1)" >> "$GITHUB_OUTPUT"

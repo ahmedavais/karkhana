@@ -8,7 +8,8 @@ gate already reach every project from karkhana; the site pipeline is the largest
 ## What Changes
 
 - A new reusable workflow that verifies an Astro site on Cloudflare Workers, uploads a preview for each pull request
-  and comments its URL, and deploys main once verify and the duplication gate pass
+  and comments its URL, and deploys main once verify passes; the duplication gate stays in each site, whose ruleset
+  requires it on every pull request
 - ahmedavais.com and agile-7.com call it from their `ci.yml` instead of keeping their own jobs, and keep their
   triggers, concurrency, risk tier, downgrade guard and failed update alarm
 - Their rulesets require the shared workflow's checks under their new names

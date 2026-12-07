@@ -22,6 +22,10 @@ push rather than added again.
 - **WHEN** a pull request that already has a preview comment is pushed to again and verify passes
 - **THEN** the existing comment shows the new preview URL and no second comment is added
 
+#### Scenario: The preview upload fails
+- **WHEN** Cloudflare rejects the preview upload, for example because the token expired
+- **THEN** the `site / preview` check fails instead of passing without a comment
+
 #### Scenario: A pull request from a fork
 - **WHEN** a pull request comes from a fork
 - **THEN** verify runs and no preview is uploaded

@@ -5,7 +5,7 @@
 - [x] Add `.github/workflows/site-pipeline.yml` with `verify`, `preview` and `deploy`, taking the two Cloudflare
   secrets by name, and document it and its caller in `README.md` and `AGENTS.md`. Nothing calls it yet, so main is
   unaffected. Verify: `lint-workflows`, `test` and the review pass; merged after Ahmed's approval. Result: #93, five
-  review rounds; rounds one to four found eight real gaps, fixed in the pull request (a failed or URL-less preview
+  review rounds; rounds one to four found seven real problems, fixed in the pull request (a failed or URL-less preview
   upload passing, the proposal's deploy claim, the caller template's missing concurrency, the comment lookup stopping
   at 30, dropped hidden files, an empty build passing verify). Ahmed chose to merge on round five and track its
   finding below. Proven from agile-7.com#129 against the branch: verify and preview passed, the preview URL served

@@ -8,8 +8,9 @@
   review rounds; rounds one to four found seven real problems, fixed in the pull request (a failed or URL-less preview
   upload passing, the proposal's deploy claim, the caller template's missing concurrency, the comment lookup stopping
   at 30, dropped hidden files, an empty build passing verify). Ahmed chose to merge once a round raised more, so
-  rounds five and six are tracked below and #93 merged after round six. Proven from agile-7.com#129 against the branch: verify and preview passed, the preview URL served
-  200, a planted failing test failed `site / verify` with no preview, and the comment stayed single
+  rounds five and six are tracked below and #93 merged after round six. Proven from agile-7.com#129 against the
+  branch: verify and preview passed, the preview URL served 200, a planted failing test failed `site / verify` with
+  no preview, and the comment stayed single
 - [ ] Follow-up from #93's fifth review: `environment: production` on `deploy` gives the shared job every secret in
   the caller's `production` environment, not only the two passed by name. Neither site has environment secrets
   (measured 2026-12-07), so nothing extra reaches karkhana today, but README and the spec claim more than the

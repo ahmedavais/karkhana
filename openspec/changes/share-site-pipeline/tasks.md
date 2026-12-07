@@ -4,17 +4,24 @@
 
 - [x] Add `.github/workflows/site-pipeline.yml` with `verify`, `preview` and `deploy`, taking the two Cloudflare
   secrets by name, and document it and its caller in `README.md` and `AGENTS.md`. Nothing calls it yet, so main is
-  unaffected. Verify: `lint-workflows`, `test` and the review pass; merged after Ahmed's approval. Result: #93, five
+  unaffected. Verify: `lint-workflows`, `test` and the review pass; merged after Ahmed's approval. Result: #93, six
   review rounds; rounds one to four found seven real problems, fixed in the pull request (a failed or URL-less preview
   upload passing, the proposal's deploy claim, the caller template's missing concurrency, the comment lookup stopping
-  at 30, dropped hidden files, an empty build passing verify). Ahmed chose to merge on round five and track its
-  finding below. Proven from agile-7.com#129 against the branch: verify and preview passed, the preview URL served
-  200, a planted failing test failed `site / verify` with no preview, and the comment stayed single
+  at 30, dropped hidden files, an empty build passing verify). Ahmed chose to merge once a round raised more, so
+  rounds five and six are tracked below and #93 merged after round six. Proven from agile-7.com#129 against the
+  branch: verify and preview passed, the preview URL served 200, a planted failing test failed `site / verify` with
+  no preview, and the comment stayed single
 - [ ] Follow-up from #93's fifth review: `environment: production` on `deploy` gives the shared job every secret in
   the caller's `production` environment, not only the two passed by name. Neither site has environment secrets
   (measured 2026-12-07), so nothing extra reaches karkhana today, but README and the spec claim more than the
   workflow guarantees. Either move the environment out of the shared workflow or state the limit and keep production
   environments free of secrets. Verify: the README and spec say what the workflow guarantees
+- [ ] Follow-up from #93's sixth review: the workflow runs `npx wrangler`, which fetches the newest wrangler from the
+  registry when a site doesn't list it in its own dependencies, bypassing the lock file, Renovate's release age and
+  the downgrade guard while holding the Cloudflare token. Both sites list wrangler in `devDependencies` (measured
+  2026-12-07), so they're pinned today. Run both calls, `wrangler versions upload` in preview and `wrangler deploy`
+  in deploy, with `npx --no-install`, and name wrangler in the README's caller contract. Verify: no bare `npx wrangler`
+  is left in `site-pipeline.yml`, and a site without wrangler in its dependencies fails preview instead of fetching one
 
 ## agile-7.com calls it
 

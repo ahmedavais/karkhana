@@ -5,6 +5,14 @@ The shared pipeline SHALL run the site's `npm run verify`, with Playwright's Chr
 built site from `dist/` afterward. What verify checks is the site's to decide; the pipeline SHALL NOT list the
 site's steps itself.
 
+#### Scenario: Verify leaves no build
+- **WHEN** a site's verify passes but leaves `dist/` empty or missing
+- **THEN** the `site / verify` check fails
+
+#### Scenario: The build has hidden files
+- **WHEN** the build has a file whose name starts with a dot, such as `.well-known/security.txt` or `.assetsignore`
+- **THEN** preview and deploy ship it with the rest of the build
+
 #### Scenario: A site adds a check to its verify script
 - **WHEN** a site adds a step to its `verify` script
 - **THEN** CI runs that step on the next pull request with no change to karkhana

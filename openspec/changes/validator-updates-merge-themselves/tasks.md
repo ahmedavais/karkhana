@@ -13,6 +13,7 @@
 - [x] Update the README's line on tools pinned in workflow commands
 - [x] Have karkhana's CI call the failed update alarm, after the review found that a failing validator update would
   wait three days unassigned. Verify: `lint-workflows` passes
-- [ ] Open the pull request. Verify: its checks and review pass; merged
-- [ ] Watch the validator's next update. Verify: it opens on its own branch and merges itself once its checks pass
+- [x] Open the pull request. Verify: its checks and review pass; merged. Result: karkhana#86 merged on 2026-12-03
+- [x] Watch the validator's next update. Verify: it opens on its own branch and merges itself once its checks pass.
+  Result: karkhana#91 opened on `renovate/renovate-config-validator` and Renovate merged it
 - [ ] Watch the next karkhana update with a failing check. Verify: it is assigned to Ahmed within minutes

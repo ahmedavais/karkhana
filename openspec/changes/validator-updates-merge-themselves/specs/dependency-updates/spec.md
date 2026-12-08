@@ -2,10 +2,9 @@
 
 ### Requirement: Tools pinned in workflow commands are proposed, not merged
 A tool version written inside a karkhana workflow command SHALL be proposed under the same 14-day rule as a declared
-dependency, in a pull request of its own that SHALL NOT merge itself and SHALL be assigned to Ahmed, because every
-project runs karkhana's workflows at `@main`. The one exception is the Renovate config validator in karkhana's own CI:
-its patch and minor updates SHALL merge themselves like any other passing update, in a pull request of their own,
-because it runs with read-only access and no secrets.
+dependency, in a pull request of its own that SHALL NOT merge itself and SHALL be assigned to Ahmed, since every project
+runs karkhana's workflows at `@main`. The Renovate config validator in karkhana's own CI runs read-only with no secrets,
+so its patch and minor updates SHALL merge themselves, in a pull request of their own.
 
 #### Scenario: A newer duplication checker
 - **WHEN** the duplication checker pinned in karkhana's shared workflow has a release at least 14 days old

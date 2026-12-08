@@ -13,5 +13,5 @@
   that only prints, run 47216508145 ran it after the failed review and printed "The alarm would assign pull request
   87". The skip after a passing review is left to watch after the merge
 - [x] Update `README.md`, `AGENTS.md` and the `validator-updates-merge-themselves` design
-- [ ] Open the pull request. Verify: its checks and review pass; merged
+- [x] Open the pull request. Verify: its checks and review pass; merged. Result: karkhana#88 merged on 2026-12-03
 - [ ] Watch the next Renovate pull request whose review fails. Verify: it is assigned to Ahmed within minutes

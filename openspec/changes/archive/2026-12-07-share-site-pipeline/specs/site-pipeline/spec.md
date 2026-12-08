@@ -56,12 +56,18 @@ else SHALL deploy from a pull request.
 - **THEN** nothing is deployed to production
 
 ### Requirement: karkhana gets only the secrets it uses
-A site SHALL pass the pipeline only its Cloudflare API token and account ID, each by name. The pipeline SHALL NOT be
-called with every secret of the repository.
+A site SHALL pass the pipeline only its Cloudflare API token and account ID, each by name, and SHALL keep its
+`production` environment free of secrets, since the deploy job runs in that environment and sees its secrets. The
+pipeline SHALL NOT be called with every secret of the repository, and SHALL run wrangler only from the site's lock
+file.
 
 #### Scenario: A change to karkhana reads secrets
-- **WHEN** a change merged to karkhana's main tries to read any other secret of a calling site
+- **WHEN** a change merged to karkhana's main tries to read any other repository secret of a calling site
 - **THEN** that secret is not available to it
+
+#### Scenario: A site without wrangler in its dependencies
+- **WHEN** a calling site doesn't list wrangler in its dependencies
+- **THEN** preview and deploy fail instead of fetching wrangler from the registry
 
 ### Requirement: The verify check stays required
 A site that calls the pipeline SHALL require `site / verify` on its main branch, so a pull request whose verify fails

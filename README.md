@@ -210,12 +210,13 @@ Verifies a static site on Cloudflare Workers, uploads a preview for each pull re
 request from a branch of the site's own repository gets one comment with its preview URL, updated on each push; a
 pull request from a fork gets verify only. A push to main deploys the build verify made in the same run.
 
-The project provides `.nvmrc`, `package-lock.json`, a wrangler config and an `npm run verify` script that checks the
-site and leaves the build in `dist/`. Playwright's Chromium is installed before it runs. What verify checks is the
+The project provides `.nvmrc`, `package-lock.json` with wrangler among its dependencies, a wrangler config and an
+`npm run verify` script that checks the site and leaves the build in `dist/`. Wrangler runs from the lock file only:
+without it, preview and deploy fail rather than fetch the newest release with the Cloudflare token. Playwright's Chromium is installed before it runs. What verify checks is the
 project's to decide: a step added to the script runs in CI with no change here.
 
 It's called as a job named `site`, with the two Cloudflare secrets passed by name rather than `secrets: inherit`, so
-karkhana never receives the project's other secrets. The caller's `concurrency` cancels a run when a newer one
+karkhana doesn't receive the project's other repository secrets. The caller's `concurrency` cancels a run when a newer one
 starts on the same branch, so an older build can't deploy after a newer one; keep it:
 
 ```yaml
@@ -239,7 +240,9 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
 
-The project's `production` environment applies to the deploy job. The checks are named `site / verify`,
+The project's `production` environment applies to the deploy job, and GitHub hands that job every secret stored in
+the environment, not only the two passed by name. Keep the `production` environment free of secrets; store them in
+the repository instead. The checks are named `site / verify`,
 `site / preview` and `site / deploy`; require `site / verify` on main. Deploy waits only for verify, so a project
 that also runs the duplication gate requires it on main too, which makes every deployed commit one that passed it on
 its pull request.

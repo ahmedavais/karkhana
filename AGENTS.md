@@ -42,8 +42,10 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
   nobody assigned. The stalled update alarm workflow runs its CLI from karkhana's main checkout, on a daily schedule
   in each project, so like the downgrade guard a change reaches callers only once merged
 - `.github/workflows/site-pipeline.yml` verifies, previews and deploys an Astro site on Cloudflare Workers. It runs the
-  site's own `npm run verify` and takes only the two Cloudflare secrets, passed by name. Callers require
-  `site / verify` on main, so renaming its jobs or the caller's `site` job breaks every caller's ruleset
+  site's own `npm run verify` and is passed only the two Cloudflare secrets, by name, but its deploy job also sees
+  every secret in the caller's `production` environment, so callers keep that environment free of secrets. Wrangler
+  runs with `npx --no-install`, from the caller's lock file only. Callers require `site / verify` on main, so
+  renaming its jobs or the caller's `site` job breaks every caller's ruleset
 - `default.json` is the Renovate preset every project follows from main, like the workflows. `validate-renovate` checks
   it; a broken preset would stop updates in every project at once
 - `.github/workflows/ci.yml` lints every workflow with actionlint and runs `npm test`, and calls the failed update

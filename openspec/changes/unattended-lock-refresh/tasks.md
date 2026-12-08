@@ -29,7 +29,7 @@
 - [x] Write the check test-first in `updates/`, next to the downgrade guard: for each `package-lock.json` a lock file
   refresh changes, fail on each newly locked version published less than 14 days before the pull request, naming the
   package, version and date, unless a manifest's range requires that version. Verify: it fails on a planted young
-  transitive version and passes a refresh of old enough releases. Result: 26 tests in
+  transitive version and passes a refresh of old enough releases. Result: 30 tests in
   `updates/fresh-release-guard*.test.js`. Live against npm's registry on 2026-12-08, a planted lock taking `@types/node`
   26.6.11, released 2026-11-26, failed naming it and its date, and agile-7.com's real refreshes #128 and #131 passed;
   their newly locked releases were 14 to 17 days old, checked by hand with `npm view`

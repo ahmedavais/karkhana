@@ -34,6 +34,8 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
   moves. Its CLI asks npm's registry for release dates (`NPM_REGISTRY` points it elsewhere, which its tests use) and
   compares the refresh's own commit with its merge base, so a rerun gives the same answer. The workflow runs it only on
   `renovate/lock-file-maintenance`
+- `test-support/git-repository.js` builds the throwaway git repository the CLI tests run in; use it for any new CLI
+  test that needs a base branch and a change
 - `review/review-rules-cli.js` runs before Claude reviews: it copies the base branch's `AGENTS.md` and `REVIEW.md`
   into `.karkhana-rules/`, following symlinks, and removes every `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` from the
   pull request's checkout, so a pull request can't instruct its own review

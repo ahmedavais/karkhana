@@ -1,31 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { gitRepository } from '../test-support/git-repository.js';
 import { fileURLToPath } from 'node:url';
 
 const CLI = fileURLToPath(new URL('./risk-tier-cli.js', import.meta.url));
-
-function repository(context) {
-  const folder = mkdtempSync(join(tmpdir(), 'risk-tier-'));
-  context.after(() => rmSync(folder, { recursive: true, force: true }));
-  const withoutPersonalConfig = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' };
-  const git = (...args) => execFileSync('git', args, { cwd: folder, env: withoutPersonalConfig });
-  git('init', '--quiet', '--initial-branch=main');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
-  const commit = (files) => {
-    for (const [path, content] of Object.entries(files)) {
-      mkdirSync(dirname(join(folder, path)), { recursive: true });
-      writeFileSync(join(folder, path), content);
-    }
-    git('add', '.');
-    git('commit', '--quiet', '--message', 'change');
-  };
-  return { folder, commit, git, branch: () => git('switch', '--quiet', '--create', 'change') };
-}
 
 function classify(folder, { changedFiles, currentLabels = [], baseRef = 'main' }) {
   const output = join(folder, 'github-output');
@@ -45,7 +26,7 @@ function classify(folder, { changedFiles, currentLabels = [], baseRef = 'main' }
 }
 
 test('it writes the tier for the changed files', (context) => {
-  const { folder, commit } = repository(context);
+  const { folder, commit } = gitRepository(context);
   commit({ 'README.md': 'hello' });
 
   const run = classify(folder, { changedFiles: ['README.md'] });
@@ -56,7 +37,7 @@ test('it writes the tier for the changed files', (context) => {
 });
 
 test("it reads the project's high-risk paths from the base branch, ignoring comments and blank lines", (context) => {
-  const { folder, commit } = repository(context);
+  const { folder, commit } = gitRepository(context);
   commit({ '.github/risk-paths': '# members are personal data\n\nsrc/data/**\n' });
 
   const run = classify(folder, { changedFiles: ['src/data/members.ts'] });
@@ -65,7 +46,7 @@ test("it reads the project's high-risk paths from the base branch, ignoring comm
 });
 
 test('a pull request that empties the file is still high', (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context);
   commit({ '.github/risk-paths': 'src/members/**\n', 'src/members/list.ts': 'old' });
   branch();
   commit({ '.github/risk-paths': '', 'src/members/list.ts': 'new' });
@@ -76,7 +57,7 @@ test('a pull request that empties the file is still high', (context) => {
 });
 
 test('a path added on the base branch after the pull request branched counts, though its checkout lacks it', (context) => {
-  const { folder, commit, branch, git } = repository(context);
+  const { folder, commit, branch, git } = gitRepository(context);
   commit({ 'src/members/list.ts': 'old' });
   branch();
   commit({ 'src/members/list.ts': 'new' });
@@ -90,7 +71,7 @@ test('a path added on the base branch after the pull request branched counts, th
 });
 
 test('a project without the file uses the defaults alone', (context) => {
-  const { folder, commit } = repository(context);
+  const { folder, commit } = gitRepository(context);
   commit({ 'README.md': 'hello' });
 
   const run = classify(folder, { changedFiles: ['src/page.ts'] });
@@ -99,7 +80,7 @@ test('a project without the file uses the defaults alone', (context) => {
 });
 
 test('it keeps a higher risk label already on the pull request', (context) => {
-  const { folder, commit } = repository(context);
+  const { folder, commit } = gitRepository(context);
   commit({ 'README.md': 'hello' });
 
   const run = classify(folder, { changedFiles: ['README.md'], currentLabels: ['documentation', 'risk: high'] });
@@ -108,7 +89,7 @@ test('it keeps a higher risk label already on the pull request', (context) => {
 });
 
 test('a missing base branch fails instead of skipping the project paths', (context) => {
-  const { folder, commit } = repository(context);
+  const { folder, commit } = gitRepository(context);
   commit({ 'README.md': 'hello' });
 
   const run = classify(folder, { changedFiles: ['README.md'], baseRef: 'no-such-branch' });

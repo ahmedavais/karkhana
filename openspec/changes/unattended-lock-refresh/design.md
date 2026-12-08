@@ -70,6 +70,27 @@ Monday's refresh can hit exactly that and then take every transitive release, ho
 guard closes this: for each `package-lock.json` a lock file refresh changes, it reads each newly locked version's
 publish date from the registry and fails on any younger than 14 days, unless a manifest's range requires it.
 
+Decided while building it, on 2026-12-08:
+
+- "A range requires it" means a range starts exactly at that version: `1.2.3`, `=1.2.3`, `^1.2.3`, `~1.2.3` or
+  `>=1.2.3`, alone or as the first comparator. The range must come from the project's own manifests or a package locked
+  the same way before the refresh, at the same version and address. Nothing the refresh newly locks or moves excuses a
+  release: the security pass on karkhana#97 showed two fresh releases from one stolen publish token could pin each other
+  and both pass, and its second round showed a git dependency moved to a new commit could do the same. A range with `||`
+  or `>` doesn't excuse anything, so the guard errs toward a person looking. Reading full semver ranges was rejected: it
+  needs the registry's version list for every package, and a false alarm only means Ahmed merges by hand
+- Every locked package counts as a registry release, with or without a `resolved` address, except git dependencies,
+  `file:` packages and linked workspace folders. Counting only `.tgz` addresses let a lock file written under npm's
+  `omit-lockfile-registry-resolved` pass unchecked (the review on karkhana#97). The pass message says how many releases
+  it judged on age, and names each excused release in its own notice with its release date, so neither a run that
+  checked nothing nor a young release a range excused reads as old enough (the fourth review round on karkhana#97)
+- The age is measured from the refresh's own head commit, not the merge commit GitHub builds, whose date is when the
+  check ran. The workflow checks out the head and compares with its merge base, so a rerun gives the same answer and a
+  base branch that moved on doesn't count its releases as the refresh's
+- It runs only on `renovate/lock-file-maintenance`. A security update raises a range on purpose and is meant to take
+  a young release, and the weekly group's direct updates are already held by `minimumReleaseAge`
+- A release with no date, or a package the registry doesn't know, fails rather than passing unchecked
+
 ## Risks / Trade-offs
 
 - The flag is experimental, and Renovate says its behavior may change. If a change stops releasing refreshes, they go

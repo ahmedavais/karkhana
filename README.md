@@ -369,7 +369,7 @@ request to the repository owner once every job before it has finished and one ha
 ```yaml
 jobs:
   failed-update-alarm:
-    needs: [verify, duplication, downgrade-guard]
+    needs: [verify, duplication, downgrade-guard, fresh-release-guard]
     if: failure()
     permissions:
       pull-requests: write
@@ -438,6 +438,35 @@ it as a job in its CI and adds it to the alarm's `needs`:
 jobs:
   downgrade-guard:
     uses: ahmedavais/karkhana/.github/workflows/downgrade-guard.yml@main
+```
+
+### Fresh release guard
+
+Fails an npm lock file refresh that newly locks a release published less than 14 days before the refresh, with an error
+naming the package, its version and its release date. Renovate passes npm a `--before` 14 days back, but when that
+fails because a manifest's range now starts at a younger release, such as a security fix, Renovate retries without it
+and the refresh can take any transitive release, however new. With the guard, that refresh is red and comes to Ahmed
+through the failed update alarm instead of merging itself.
+
+It compares each changed `package-lock.json` at the refresh's own commit with the same file where the refresh branched
+off, and asks npm's registry for the release date of each registry release the refresh newly locks. Every locked package
+counts as one, with or without a `resolved` address, except git dependencies, `file:` packages and linked workspace
+folders. A version that a range starts at, such as `^1.2.3` for 1.2.3, isn't counted when the range comes from the
+project's own manifests or a package locked the same way before the refresh, at the same version and address: that's a
+security fix the range was raised to, or a package's own floor. Nothing the refresh newly locks or moves excuses a
+release, so two fresh releases that pin each other both fail, and so does a git dependency moved to a new commit that
+pins one. A range it can't read that way, such as one with `||`, doesn't excuse anything. A release the registry has no
+date for, or a package it doesn't know, fails. Each excused release gets a notice naming it and its release date, and a
+pass says how many releases were judged on age. It runs only on Renovate's `renovate/lock-file-maintenance` branch,
+since an update that raises a range on purpose, such as a security fix, is meant to take a young release.
+
+The script is `updates/fresh-release-guard-cli.js`, read from karkhana's main. An npm project calls it as a job in its
+CI and adds it to the alarm's `needs`:
+
+```yaml
+jobs:
+  fresh-release-guard:
+    uses: ahmedavais/karkhana/.github/workflows/fresh-release-guard.yml@main
 ```
 
 ## Following main

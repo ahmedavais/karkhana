@@ -29,6 +29,11 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - `updates/downgrade-guard.js` decides which direct dependencies a Renovate pull request moves to an older locked
   version, and `updates/version-order.js` orders versions the way semver does, so the guard needs no `npm ci`. The
   downgrade guard workflow runs the CLI from karkhana's main checkout, so a change reaches callers only once merged
+- `updates/fresh-release-guard.js` decides which releases a lock file refresh newly locks and which of those are younger
+  than 14 days, excusing a version a range starts at, unless the range comes from something the refresh newly locks or
+  moves. Its CLI asks npm's registry for release dates (`NPM_REGISTRY` points it elsewhere, which its tests use) and
+  compares the refresh's own commit with its merge base, so a rerun gives the same answer. The workflow runs it only on
+  `renovate/lock-file-maintenance`
 - `review/review-rules-cli.js` runs before Claude reviews: it copies the base branch's `AGENTS.md` and `REVIEW.md`
   into `.karkhana-rules/`, following symlinks, and removes every `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` from the
   pull request's checkout, so a pull request can't instruct its own review

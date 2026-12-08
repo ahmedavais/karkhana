@@ -140,6 +140,29 @@ test("a lock file the base branch doesn't have counts every release as new", asy
   assert.match(run.stdout, /::error file=site\/package-lock\.json::vite 6\.2\.6/);
 });
 
+test('a base lock file larger than a mebibyte is read whole', async (context) => {
+  const { folder, commit, branch } = repository(context);
+  const lockWithPadding = (version) => {
+    const lockFile = JSON.parse(lockWithVite(version));
+    for (let index = 0; index < 12000; index += 1) {
+      lockFile.packages[`node_modules/padding-${index}`] = {
+        version: '1.0.0',
+        resolved: 'git+ssh://git@example.com/padding.git#0000000000000000000000000000000000000000',
+      };
+    }
+    return JSON.stringify(lockFile);
+  };
+  commit({ 'package-lock.json': lockWithPadding('6.2.5') });
+  branch();
+  commit({ 'package-lock.json': lockWithPadding('6.2.6') });
+  const { url } = await registry(context, { vite: { '6.2.6': '2026-11-20T00:00:00Z' } });
+
+  const run = await guard(folder, url, ['package-lock.json']);
+
+  assert.equal(run.status, 0);
+  assert.match(run.stdout, /All 1 releases this refresh newly locks are at least 14 days old/);
+});
+
 test('a lock file the pull request deletes passes', async (context) => {
   const { folder, commit, branch } = repository(context);
   commit({ 'README.md': 'project', 'site/package-lock.json': lockWithVite('6.2.5') });

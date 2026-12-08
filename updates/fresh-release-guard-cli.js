@@ -16,8 +16,10 @@ function gitSucceeds(...args) {
   }
 }
 
+const LARGEST_LOCK_FILE_IN_BYTES = 256 * 1024 * 1024;
+
 function gitOutput(...args) {
-  return execFileSync('git', args, { encoding: 'utf8' });
+  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: LARGEST_LOCK_FILE_IN_BYTES });
 }
 
 function baseLock(path) {

@@ -117,3 +117,46 @@ test('a git dependency or a linked folder is not a registry release', () => {
 
   assert.deepEqual(newlyLockedReleases(lock({}), headLock), []);
 });
+
+test('two fresh releases that pin each other do not excuse each other', () => {
+  const headLock = lock({
+    ...registryPackage('a', '3.1.1', { b: '2.4.1' }),
+    ...registryPackage('b', '2.4.1', { a: '3.1.1' }),
+  });
+  const releases = [
+    { name: 'a', version: '3.1.1' },
+    { name: 'b', version: '2.4.1' },
+  ];
+  const releaseDates = { 'a@3.1.1': '2026-12-11T00:00:00Z', 'b@2.4.1': '2026-12-11T00:00:00Z' };
+
+  assert.equal(freshReleases(headLock, releases, releaseDates, REFRESHED_AT).length, 2);
+});
+
+test('a workspace manifest can excuse a security fix it starts at', () => {
+  const headLock = {
+    packages: {
+      '': { workspaces: ['site'] },
+      site: { name: 'site', dependencies: { astro: '^5.3.1' } },
+      ...registryPackage('astro', '5.3.1'),
+    },
+  };
+  const releaseDates = { 'astro@5.3.1': '2026-12-09T00:00:00Z' };
+
+  assert.deepEqual(freshReleases(headLock, [{ name: 'astro', version: '5.3.1' }], releaseDates, REFRESHED_AT), []);
+});
+
+test('a locked package with no resolved address is still a registry release', () => {
+  const headLock = lock({ 'node_modules/vite': { version: '6.2.6', integrity: 'sha512-x' } });
+
+  assert.deepEqual(newlyLockedReleases(lock({}), headLock), [{ name: 'vite', version: '6.2.6' }]);
+});
+
+test('a local file, a workspace folder or its link is not a registry release', () => {
+  const headLock = lock({
+    site: { name: 'site', version: '1.0.0' },
+    'node_modules/site': { resolved: 'site', link: true },
+    'node_modules/vendored': { version: '1.0.0', resolved: 'file:vendor/vendored-1.0.0.tgz' },
+  });
+
+  assert.deepEqual(newlyLockedReleases(lock({}), headLock), []);
+});

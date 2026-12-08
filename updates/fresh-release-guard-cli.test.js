@@ -94,7 +94,7 @@ test('a refresh of releases old enough passes, asking the registry only about wh
   const run = await guard(folder, registryRun.url, ['package-lock.json']);
 
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /Every release this refresh newly locks is at least 14 days old/);
+  assert.match(run.stdout, /All 1 releases this refresh newly locks are at least 14 days old/);
   assert.deepEqual(registryRun.asked, ['vite']);
 });
 

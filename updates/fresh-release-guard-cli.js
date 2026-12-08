@@ -42,12 +42,13 @@ async function releaseDatesFor(releases) {
   );
 }
 
-async function freshIn(path, refreshedAt) {
-  if (!existsSync(path)) return [];
+async function checkLockFile(path, refreshedAt) {
+  if (!existsSync(path)) return { checked: 0, fresh: [] };
   const headLock = JSON.parse(readFileSync(path, 'utf8'));
   const releases = newlyLockedReleases(baseLock(path), headLock);
   const releaseDates = await releaseDatesFor(releases);
-  return freshReleases(headLock, releases, releaseDates, refreshedAt).map((release) => ({ path, ...release }));
+  const fresh = freshReleases(headLock, releases, releaseDates, refreshedAt).map((release) => ({ path, ...release }));
+  return { checked: releases.length, fresh };
 }
 
 function describe({ name, version, releasedAt }) {
@@ -63,11 +64,16 @@ async function main() {
   const refreshedAt = new Date(gitOutput('log', '-1', '--format=%cI', 'HEAD').trim());
   const isLockFile = (path) => path.split('/').at(-1) === 'package-lock.json';
   const lockFiles = process.env.CHANGED_FILES.split('\n').filter(isLockFile);
+  let checked = 0;
   const fresh = [];
-  for (const path of lockFiles) fresh.push(...(await freshIn(path, refreshedAt)));
+  for (const path of lockFiles) {
+    const result = await checkLockFile(path, refreshedAt);
+    checked += result.checked;
+    fresh.push(...result.fresh);
+  }
 
   for (const release of fresh) console.log(`::error file=${release.path}::${describe(release)}`);
-  if (fresh.length === 0) console.log('Every release this refresh newly locks is at least 14 days old');
+  if (fresh.length === 0) console.log(`All ${checked} releases this refresh newly locks are at least 14 days old`);
   return fresh.length > 0 ? 1 : 0;
 }
 

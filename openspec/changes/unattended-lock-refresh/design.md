@@ -72,12 +72,16 @@ publish date from the registry and fails on any younger than 14 days, unless a m
 
 Decided while building it, on 2026-12-08:
 
-- "A range requires it" means some range in the lock file starts exactly at that version: `1.2.3`, `=1.2.3`,
-  `^1.2.3`, `~1.2.3` or `>=1.2.3`, alone or as the first comparator. That counts the project's own manifests and each
-  locked package's ranges, so a fresh `astro` whose own range starts at a young `vite` excuses that `vite` too. A
-  range with `||` or `>` doesn't excuse anything, so the guard errs toward a person looking. Reading full semver
-  ranges was rejected: it needs the registry's version list for every package, and a false alarm only means Ahmed
-  merges by hand
+- "A range requires it" means a range starts exactly at that version: `1.2.3`, `=1.2.3`, `^1.2.3`, `~1.2.3` or
+  `>=1.2.3`, alone or as the first comparator. The range must come from the project's own manifests or a package
+  locked before the refresh. A release the refresh newly locks never excuses another: the security pass on
+  karkhana#97 showed two fresh releases from one stolen publish token could pin each other and both pass. A range with
+  `||` or `>` doesn't excuse anything, so the guard errs toward a person looking. Reading full semver ranges was
+  rejected: it needs the registry's version list for every package, and a false alarm only means Ahmed merges by hand
+- Every locked package counts as a registry release, with or without a `resolved` address, except git dependencies,
+  `file:` packages and linked workspace folders. Counting only `.tgz` addresses let a lock file written under npm's
+  `omit-lockfile-registry-resolved` pass unchecked (the review on karkhana#97). The pass message says how many
+  releases it checked, so a run that checked nothing shows it
 - The age is measured from the refresh's own head commit, not the merge commit GitHub builds, whose date is when the
   check ran. The workflow checks out the head and compares with its merge base, so a rerun gives the same answer and a
   base branch that moved on doesn't count its releases as the refresh's

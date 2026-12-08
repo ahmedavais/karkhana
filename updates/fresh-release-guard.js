@@ -1,6 +1,7 @@
 const MINIMUM_AGE_IN_DAYS = 14;
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const RANGE_KINDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
+const FOLDER_PREFIX = 'node_modules/';
 const INCLUSIVE_LOWER_BOUND = /^(?:\^|~|>=|=)?v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]*)?)$/;
 
 function isOldEnough(releasedAt, refreshedAt) {
@@ -28,4 +29,24 @@ export function freshReleases(headLock, releases, releaseDates, refreshedAt) {
     .filter((release) => !isRequiredByARange(headLock, release))
     .map(({ name, version }) => ({ name, version, releasedAt: releaseDates[`${name}@${version}`] }))
     .filter(({ releasedAt }) => !isOldEnough(releasedAt, refreshedAt));
+}
+
+function nameOf(folder, entry) {
+  return entry.name ?? folder.slice(folder.lastIndexOf(FOLDER_PREFIX) + FOLDER_PREFIX.length);
+}
+
+function registryReleases(lock) {
+  return Object.entries(lock.packages)
+    .filter(([, entry]) => entry.resolved?.endsWith('.tgz'))
+    .map(([folder, entry]) => `${nameOf(folder, entry)}@${entry.version}`);
+}
+
+function asRelease(key) {
+  const separator = key.lastIndexOf('@');
+  return { name: key.slice(0, separator), version: key.slice(separator + 1) };
+}
+
+export function newlyLockedReleases(baseLock, headLock) {
+  const onBase = new Set(registryReleases(baseLock));
+  return [...new Set(registryReleases(headLock))].filter((key) => !onBase.has(key)).map(asRelease);
 }

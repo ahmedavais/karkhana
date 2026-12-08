@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { freshReleases } from './fresh-release-guard.js';
+import { freshReleases, newlyLockedReleases } from './fresh-release-guard.js';
 
 const REFRESHED_AT = new Date('2026-12-14T09:00:00Z');
 
@@ -82,3 +82,38 @@ for (const range of ['>6.2.6', '6.2.x', '^6.2.0 || ^6.2.6', '*']) {
     assert.equal(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT).length, 1);
   });
 }
+
+test('a refresh newly locks the registry releases its base did not have', () => {
+  const baseLock = lock({ ...registryPackage('astro', '5.0.0'), ...registryPackage('vite', '6.2.5') });
+  const headLock = lock({
+    ...registryPackage('astro', '5.0.0'),
+    ...registryPackage('vite', '6.2.6'),
+    ...registryPackage('@types/node', '24.1.0'),
+  });
+
+  assert.deepEqual(newlyLockedReleases(baseLock, headLock), [
+    { name: 'vite', version: '6.2.6' },
+    { name: '@types/node', version: '24.1.0' },
+  ]);
+});
+
+test('a release nested under another package is named after its own folder, once', () => {
+  const nested = (parent) => ({
+    [`node_modules/${parent}/node_modules/@scope/tool`]: {
+      version: '2.0.1',
+      resolved: 'https://registry.npmjs.org/@scope/tool/-/tool-2.0.1.tgz',
+    },
+  });
+  const headLock = lock({ ...nested('astro'), ...nested('vite') });
+
+  assert.deepEqual(newlyLockedReleases(lock({}), headLock), [{ name: '@scope/tool', version: '2.0.1' }]);
+});
+
+test('a git dependency or a linked folder is not a registry release', () => {
+  const headLock = lock({
+    'node_modules/karkhana': { version: '0.0.0', resolved: 'git+ssh://git@github.com/ahmedavais/karkhana.git#57b586b' },
+    'node_modules/local': { resolved: 'packages/local', link: true },
+  });
+
+  assert.deepEqual(newlyLockedReleases(lock({}), headLock), []);
+});

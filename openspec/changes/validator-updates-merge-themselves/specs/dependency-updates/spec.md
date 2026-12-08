@@ -4,7 +4,8 @@
 A tool version written inside a karkhana workflow command SHALL be proposed under the same 14-day rule as a declared
 dependency, in a pull request of its own that SHALL NOT merge itself and SHALL be assigned to Ahmed, since every project
 runs karkhana's workflows at `@main`. The Renovate config validator in karkhana's own CI runs read-only with no secrets,
-so its patch and minor updates SHALL merge themselves, in a pull request of their own.
+so its patch and minor updates SHALL merge themselves, in a pull request of their own, once every check passes and no
+review thread is open.
 
 #### Scenario: A newer duplication checker
 - **WHEN** the duplication checker pinned in karkhana's shared workflow has a release at least 14 days old

@@ -26,17 +26,27 @@ refresh of any other lock file SHALL come to Ahmed.
 
 ### Requirement: A refresh never takes a release younger than 14 days unnoticed
 A lock file refresh that locks any release published less than 14 days before the refresh SHALL fail a check naming
-the package, its version and its release date, so it does not merge itself and is assigned to Ahmed. A version that a
-manifest's range requires, such as a security fix the range was raised to, is not counted.
+the package, its version and its release date, so it does not merge itself and is assigned to Ahmed. A version is
+excused when a range starts at it that comes from the project's own manifests or a package the refresh leaves as it
+was.
 
 #### Scenario: A refresh after the age limit was dropped
-- **WHEN** a refresh locks a transitive dependency at a version released 3 days earlier
+- **WHEN** a refresh locks a transitive dependency at a version released 3 days earlier, and no excusing range starts
+  at it
 - **THEN** a check fails naming the package, the version and its release date, and the pull request is assigned to
   Ahmed
 
 #### Scenario: A refresh after a security fix
 - **WHEN** a manifest's range starts at a security fix released 5 days earlier, and the refresh locks that version
-- **THEN** the check does not count that version
+- **THEN** the check excuses that version and reports it by name and release date, never as old enough
+
+#### Scenario: A range from something the refresh moved
+- **WHEN** a git dependency the refresh moves to a new commit has a range that starts at a release from 3 days earlier
+- **THEN** the range excuses nothing, and the check fails naming that release
+
+#### Scenario: Fresh releases that pin each other
+- **WHEN** a refresh newly locks two releases from 3 days earlier whose own ranges each start at the other
+- **THEN** the check fails naming both
 
 #### Scenario: A refresh of releases old enough
 - **WHEN** every version a refresh locks was released at least 14 days earlier

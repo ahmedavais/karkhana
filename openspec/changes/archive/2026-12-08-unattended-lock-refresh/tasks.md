@@ -33,7 +33,12 @@
   `updates/fresh-release-guard*.test.js`. Live against npm's registry on 2026-12-08, a planted lock taking `@types/node`
   26.6.11, released 2026-11-26, failed naming it and its date, and agile-7.com's real refreshes #128 and #131 passed;
   their newly locked releases were 14 to 17 days old, checked by hand with `npm view`
-- [ ] Add it as a reusable workflow and document it in `README.md` and `AGENTS.md`. Verify: `lint-workflows` passes;
-  the pull request's checks and review pass; merged
-- [ ] In each npm project that follows the update policy, add the check as a CI job and to the failed update alarm's
-  `needs`, one pull request each. Verify: each pull request's checks and review pass; merged
+- [x] Add it as a reusable workflow and document it in `README.md` and `AGENTS.md`. Verify: `lint-workflows` passes;
+  the pull request's checks and review pass; merged. Result: karkhana#97 merged on 2026-12-08 after five review
+  rounds. The rounds found that a lock file with no `resolved` passed unchecked, that fresh releases or a moved git
+  dependency could excuse a fresh release, that a lock file over 1 MiB crashed the CLI, and that an excused release
+  was counted as old enough; each is fixed with a test
+- [x] In each npm project that follows the update policy, add the check as a CI job and to the failed update alarm's
+  `needs`, one pull request each. Verify: each pull request's checks and review pass; merged. Result: agile-7.com#133,
+  ahmedavais.com#197 and streamdeck-ahmed-toolkit#39 merged on 2026-12-08 with no findings. The job first runs on the
+  next Monday refresh. pelican-api stays out of the update policy until its freeze

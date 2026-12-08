@@ -452,9 +452,10 @@ It compares each changed `package-lock.json` at the refresh's own commit with th
 off, and asks npm's registry for the release date of each registry release the refresh newly locks. Every locked package
 counts as one, with or without a `resolved` address, except git dependencies, `file:` packages and linked workspace
 folders. A version that a range starts at, such as `^1.2.3` for 1.2.3, isn't counted when the range comes from the
-project's own manifests or a package locked before the refresh: that's a security fix the range was raised to, or a
-package's own floor. A release the refresh newly locks never excuses another, so two fresh releases that pin each other
-both fail. A range it can't read that way, such as one with `||`, doesn't excuse anything. A release the registry has no
+project's own manifests or a package locked the same way before the refresh, at the same version and address: that's a
+security fix the range was raised to, or a package's own floor. Nothing the refresh newly locks or moves excuses a
+release, so two fresh releases that pin each other both fail, and so does a git dependency moved to a new commit that
+pins one. A range it can't read that way, such as one with `||`, doesn't excuse anything. A release the registry has no
 date for, or a package it doesn't know, fails. It runs only on Renovate's `renovate/lock-file-maintenance` branch, since
 an update that raises a range on purpose, such as a security fix, is meant to take a young release.
 

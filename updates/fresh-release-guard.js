@@ -26,10 +26,18 @@ function isRegistryRelease(folder, entry) {
   );
 }
 
-function rangesFromManifestsOutside(headLock, releases, name) {
-  const underCheck = new Set(releases.map(({ name: releaseName, version }) => `${releaseName}@${version}`));
-  return Object.entries(headLock.packages)
-    .filter(([folder, entry]) => !(isRegistryRelease(folder, entry) && underCheck.has(releaseKey(folder, entry))))
+function isProjectManifest(folder) {
+  return !folder.includes(FOLDER_PREFIX);
+}
+
+function isLockedTheSameOn(baseLock, folder, entry) {
+  const before = baseLock.packages[folder];
+  return Boolean(before) && before.version === entry.version && before.resolved === entry.resolved;
+}
+
+function rangesTrustedFor(locks, name) {
+  return Object.entries(locks.headLock.packages)
+    .filter(([folder, entry]) => isProjectManifest(folder) || isLockedTheSameOn(locks.baseLock, folder, entry))
     .flatMap(([, manifest]) => RANGE_KINDS.map((kind) => manifest[kind]?.[name]))
     .filter((range) => typeof range === 'string');
 }
@@ -40,13 +48,13 @@ function startsAt(range, version) {
   return INCLUSIVE_LOWER_BOUND.exec(firstComparator)?.[1] === version;
 }
 
-function isRequiredByARange(headLock, releases, { name, version }) {
-  return rangesFromManifestsOutside(headLock, releases, name).some((range) => startsAt(range, version));
+function isRequiredByATrustedRange(locks, { name, version }) {
+  return rangesTrustedFor(locks, name).some((range) => startsAt(range, version));
 }
 
-export function freshReleases(headLock, releases, releaseDates, refreshedAt) {
-  return releases
-    .filter((release) => !isRequiredByARange(headLock, releases, release))
+export function freshReleases(locks, releaseDates, refreshedAt) {
+  return newlyLockedReleases(locks.baseLock, locks.headLock)
+    .filter((release) => !isRequiredByATrustedRange(locks, release))
     .map(({ name, version }) => ({ name, version, releasedAt: releaseDates[`${name}@${version}`] }))
     .filter(({ releasedAt }) => !isOldEnough(releasedAt, refreshedAt));
 }

@@ -44,10 +44,10 @@ async function releaseDatesFor(releases) {
 
 async function checkLockFile(path, refreshedAt) {
   if (!existsSync(path)) return { checked: 0, fresh: [] };
-  const headLock = JSON.parse(readFileSync(path, 'utf8'));
-  const releases = newlyLockedReleases(baseLock(path), headLock);
+  const locks = { baseLock: baseLock(path), headLock: JSON.parse(readFileSync(path, 'utf8')) };
+  const releases = newlyLockedReleases(locks.baseLock, locks.headLock);
   const releaseDates = await releaseDatesFor(releases);
-  const fresh = freshReleases(headLock, releases, releaseDates, refreshedAt).map((release) => ({ path, ...release }));
+  const fresh = freshReleases(locks, releaseDates, refreshedAt).map((release) => ({ path, ...release }));
   return { checked: releases.length, fresh };
 }
 

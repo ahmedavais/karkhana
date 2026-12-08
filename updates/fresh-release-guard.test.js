@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { freshReleases, newlyLockedReleases } from './fresh-release-guard.js';
 
 const REFRESHED_AT = new Date('2026-12-14T09:00:00Z');
+const THREE_DAYS_OLD = '2026-12-11T00:00:00Z';
 
 function lock(packages) {
   return { packages: { '': { dependencies: { astro: '^5.0.0' } }, ...packages } };
@@ -18,68 +19,105 @@ function registryPackage(name, version, dependencies) {
   };
 }
 
-test('a transitive release younger than 14 days is fresh', () => {
-  const headLock = lock({ ...registryPackage('astro', '5.0.0'), ...registryPackage('vite', '6.2.6') });
-  const releaseDates = { 'vite@6.2.6': '2026-12-11T00:00:00Z' };
+function freshIn(baseLock, headLock, releaseDates) {
+  return freshReleases({ baseLock, headLock }, releaseDates, REFRESHED_AT);
+}
 
-  assert.deepEqual(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT), [
-    { name: 'vite', version: '6.2.6', releasedAt: '2026-12-11T00:00:00Z' },
+const astroBefore = (dependencies) => registryPackage('astro', '5.3.1', dependencies);
+
+test('a transitive release younger than 14 days is fresh', () => {
+  const baseLock = lock({ ...astroBefore(), ...registryPackage('vite', '6.2.5') });
+  const headLock = lock({ ...astroBefore(), ...registryPackage('vite', '6.2.6') });
+
+  assert.deepEqual(freshIn(baseLock, headLock, { 'vite@6.2.6': THREE_DAYS_OLD }), [
+    { name: 'vite', version: '6.2.6', releasedAt: THREE_DAYS_OLD },
   ]);
 });
 
 test('a release at least 14 days old is not fresh', () => {
   const headLock = lock({ ...registryPackage('vite', '6.2.6') });
-  const releaseDates = { 'vite@6.2.6': '2026-11-30T09:00:00Z' };
 
-  assert.deepEqual(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT), []);
+  assert.deepEqual(freshIn(lock({}), headLock, { 'vite@6.2.6': '2026-11-30T09:00:00Z' }), []);
+});
+
+test('a release the refresh did not newly lock is not checked', () => {
+  const both = lock({ ...registryPackage('vite', '6.2.6') });
+
+  assert.deepEqual(freshIn(both, both, { 'vite@6.2.6': THREE_DAYS_OLD }), []);
 });
 
 test('a release with no release date counts as fresh, so a person looks', () => {
   const headLock = lock({ ...registryPackage('vite', '6.2.6') });
 
-  assert.deepEqual(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], {}, REFRESHED_AT), [
-    { name: 'vite', version: '6.2.6', releasedAt: undefined },
-  ]);
+  assert.deepEqual(freshIn(lock({}), headLock, {}), [{ name: 'vite', version: '6.2.6', releasedAt: undefined }]);
 });
 
 test("a security fix the project's range starts at is not counted", () => {
-  const headLock = {
-    packages: { '': { devDependencies: { astro: '^5.3.1' } }, ...registryPackage('astro', '5.3.1') },
-  };
-  const releaseDates = { 'astro@5.3.1': '2026-12-09T00:00:00Z' };
+  const manifest = { '': { devDependencies: { astro: '^5.3.1' } } };
+  const headLock = { packages: { ...manifest, ...astroBefore() } };
 
-  assert.deepEqual(freshReleases(headLock, [{ name: 'astro', version: '5.3.1' }], releaseDates, REFRESHED_AT), []);
+  assert.deepEqual(freshIn({ packages: manifest }, headLock, { 'astro@5.3.1': THREE_DAYS_OLD }), []);
 });
 
-test("a version a locked package's own range starts at is not counted", () => {
-  const headLock = lock({ ...registryPackage('astro', '5.3.1', { vite: '~6.2.6' }), ...registryPackage('vite', '6.2.6') });
-  const releaseDates = { 'vite@6.2.6': '2026-12-11T00:00:00Z' };
+test('a workspace manifest can excuse a security fix it starts at', () => {
+  const manifests = { '': { workspaces: ['site'] }, site: { name: 'site', dependencies: { astro: '^5.3.1' } } };
+  const headLock = { packages: { ...manifests, ...astroBefore() } };
 
-  assert.deepEqual(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT), []);
+  assert.deepEqual(freshIn({ packages: manifests }, headLock, { 'astro@5.3.1': THREE_DAYS_OLD }), []);
+});
+
+test("a version the range of a package locked before the refresh starts at is not counted", () => {
+  const baseLock = lock({ ...astroBefore({ vite: '~6.2.6' }) });
+  const headLock = lock({ ...astroBefore({ vite: '~6.2.6' }), ...registryPackage('vite', '6.2.6') });
+
+  assert.deepEqual(freshIn(baseLock, headLock, { 'vite@6.2.6': THREE_DAYS_OLD }), []);
+});
+
+test('two fresh releases that pin each other do not excuse each other', () => {
+  const headLock = lock({
+    ...registryPackage('a', '3.1.1', { b: '2.4.1' }),
+    ...registryPackage('b', '2.4.1', { a: '3.1.1' }),
+  });
+
+  assert.equal(freshIn(lock({}), headLock, { 'a@3.1.1': THREE_DAYS_OLD, 'b@2.4.1': THREE_DAYS_OLD }).length, 2);
+});
+
+test('a git dependency the refresh moved to a new commit does not excuse a fresh release', () => {
+  const gitTool = (commit) => ({
+    'node_modules/tool': {
+      version: '1.0.0',
+      resolved: `git+ssh://git@github.com/someone/tool.git#${commit}`,
+      dependencies: { 'left-pad': '1.4.0' },
+    },
+  });
+  const baseLock = lock({ ...gitTool('aaaaaaa') });
+  const headLock = lock({ ...gitTool('bbbbbbb'), ...registryPackage('left-pad', '1.4.0') });
+
+  assert.equal(freshIn(baseLock, headLock, { 'left-pad@1.4.0': THREE_DAYS_OLD }).length, 1);
 });
 
 test('a range that only allows the fresh version still counts it', () => {
-  const headLock = lock({ ...registryPackage('astro', '5.3.1', { vite: '^6.2.0' }), ...registryPackage('vite', '6.2.6') });
-  const releaseDates = { 'vite@6.2.6': '2026-12-11T00:00:00Z' };
+  const baseLock = lock({ ...astroBefore({ vite: '^6.2.0' }) });
+  const headLock = lock({ ...astroBefore({ vite: '^6.2.0' }), ...registryPackage('vite', '6.2.6') });
 
-  assert.equal(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT).length, 1);
+  assert.equal(freshIn(baseLock, headLock, { 'vite@6.2.6': THREE_DAYS_OLD }).length, 1);
 });
 
 for (const range of ['6.2.6', '=6.2.6', 'v6.2.6', '>=6.2.6', '>=6.2.6 <7', '^6.2.6']) {
   test(`the range ${range} starts at 6.2.6`, () => {
-    const headLock = lock({ ...registryPackage('astro', '5.3.1', { vite: range }), ...registryPackage('vite', '6.2.6') });
-    const releaseDates = { 'vite@6.2.6': '2026-12-11T00:00:00Z' };
+    const baseLock = lock({ ...astroBefore({ vite: range }) });
+    const headLock = lock({ ...astroBefore({ vite: range }), ...registryPackage('vite', '6.2.6') });
 
-    assert.deepEqual(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT), []);
+    assert.deepEqual(freshIn(baseLock, headLock, { 'vite@6.2.6': THREE_DAYS_OLD }), []);
   });
 }
 
 for (const range of ['>6.2.6', '6.2.x', '^6.2.0 || ^6.2.6', '*']) {
   test(`the range ${range} counts as not starting at 6.2.6`, () => {
-    const headLock = lock({ ...registryPackage('astro', '5.3.1', { vite: range }), ...registryPackage('vite', '6.2.6') });
-    const releaseDates = { 'vite@6.2.6': '2026-12-11T00:00:00Z' };
+    const baseLock = lock({ ...astroBefore({ vite: range }) });
+    const headLock = lock({ ...astroBefore({ vite: range }), ...registryPackage('vite', '6.2.6') });
 
-    assert.equal(freshReleases(headLock, [{ name: 'vite', version: '6.2.6' }], releaseDates, REFRESHED_AT).length, 1);
+    assert.equal(freshIn(baseLock, headLock, { 'vite@6.2.6': THREE_DAYS_OLD }).length, 1);
   });
 }
 
@@ -116,33 +154,6 @@ test('a git dependency or a linked folder is not a registry release', () => {
   });
 
   assert.deepEqual(newlyLockedReleases(lock({}), headLock), []);
-});
-
-test('two fresh releases that pin each other do not excuse each other', () => {
-  const headLock = lock({
-    ...registryPackage('a', '3.1.1', { b: '2.4.1' }),
-    ...registryPackage('b', '2.4.1', { a: '3.1.1' }),
-  });
-  const releases = [
-    { name: 'a', version: '3.1.1' },
-    { name: 'b', version: '2.4.1' },
-  ];
-  const releaseDates = { 'a@3.1.1': '2026-12-11T00:00:00Z', 'b@2.4.1': '2026-12-11T00:00:00Z' };
-
-  assert.equal(freshReleases(headLock, releases, releaseDates, REFRESHED_AT).length, 2);
-});
-
-test('a workspace manifest can excuse a security fix it starts at', () => {
-  const headLock = {
-    packages: {
-      '': { workspaces: ['site'] },
-      site: { name: 'site', dependencies: { astro: '^5.3.1' } },
-      ...registryPackage('astro', '5.3.1'),
-    },
-  };
-  const releaseDates = { 'astro@5.3.1': '2026-12-09T00:00:00Z' };
-
-  assert.deepEqual(freshReleases(headLock, [{ name: 'astro', version: '5.3.1' }], releaseDates, REFRESHED_AT), []);
 });
 
 test('a locked package with no resolved address is still a registry release', () => {

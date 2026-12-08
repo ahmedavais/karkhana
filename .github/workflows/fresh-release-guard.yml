@@ -1,0 +1,29 @@
+name: Fresh release guard
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  young-releases:
+    if: github.event.pull_request.user.login == 'renovate[bot]' && github.head_ref == 'renovate/lock-file-maintenance'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: ahmedavais/karkhana
+          ref: main
+          path: .karkhana
+      - env:
+          BASE_BRANCH: origin/${{ github.base_ref }}
+        run: |
+          BASE_REF="$(git merge-base "$BASE_BRANCH" HEAD)"
+          CHANGED_FILES="$(git -c core.quotePath=false diff --name-only "$BASE_REF" HEAD)"
+          export BASE_REF CHANGED_FILES
+          node .karkhana/updates/fresh-release-guard-cli.js

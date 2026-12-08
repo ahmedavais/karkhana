@@ -70,6 +70,21 @@ Monday's refresh can hit exactly that and then take every transitive release, ho
 guard closes this: for each `package-lock.json` a lock file refresh changes, it reads each newly locked version's
 publish date from the registry and fails on any younger than 14 days, unless a manifest's range requires it.
 
+Decided while building it, on 2026-12-08:
+
+- "A range requires it" means some range in the lock file starts exactly at that version: `1.2.3`, `=1.2.3`,
+  `^1.2.3`, `~1.2.3` or `>=1.2.3`, alone or as the first comparator. That counts the project's own manifests and each
+  locked package's ranges, so a fresh `astro` whose own range starts at a young `vite` excuses that `vite` too. A
+  range with `||` or `>` doesn't excuse anything, so the guard errs toward a person looking. Reading full semver
+  ranges was rejected: it needs the registry's version list for every package, and a false alarm only means Ahmed
+  merges by hand
+- The age is measured from the refresh's own head commit, not the merge commit GitHub builds, whose date is when the
+  check ran. The workflow checks out the head and compares with its merge base, so a rerun gives the same answer and a
+  base branch that moved on doesn't count its releases as the refresh's
+- It runs only on `renovate/lock-file-maintenance`. A security update raises a range on purpose and is meant to take
+  a young release, and the weekly group's direct updates are already held by `minimumReleaseAge`
+- A release with no date, or a package the registry doesn't know, fails rather than passing unchecked
+
 ## Risks / Trade-offs
 
 - The flag is experimental, and Renovate says its behavior may change. If a change stops releasing refreshes, they go

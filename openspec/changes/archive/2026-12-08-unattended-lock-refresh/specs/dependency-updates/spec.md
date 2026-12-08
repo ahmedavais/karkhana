@@ -3,8 +3,9 @@
 ### Requirement: Lock files are refreshed weekly
 Each project's lock files SHALL be regenerated within their declared version ranges once a week, on Mondays, in a pull
 request of their own, so fixes in dependencies that no manifest names directly arrive within a week. A refresh SHALL
-take only releases at least 14 days old. An npm lock file refresh SHALL merge itself once every check on it passes; a
-refresh of any other lock file SHALL come to Ahmed.
+take only releases at least 14 days old, apart from those "A refresh never takes a release younger than 14 days
+unnoticed" excuses. An npm lock file refresh SHALL merge itself once every check on it passes; a refresh of any other
+lock file SHALL come to Ahmed.
 
 #### Scenario: A fix in a transitive dependency
 - **WHEN** a dependency that no manifest names directly has a fixed version allowed by its parent's range

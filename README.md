@@ -456,8 +456,9 @@ project's own manifests or a package locked the same way before the refresh, at 
 security fix the range was raised to, or a package's own floor. Nothing the refresh newly locks or moves excuses a
 release, so two fresh releases that pin each other both fail, and so does a git dependency moved to a new commit that
 pins one. A range it can't read that way, such as one with `||`, doesn't excuse anything. A release the registry has no
-date for, or a package it doesn't know, fails. It runs only on Renovate's `renovate/lock-file-maintenance` branch, since
-an update that raises a range on purpose, such as a security fix, is meant to take a young release.
+date for, or a package it doesn't know, fails. Each excused release gets a notice naming it and its release date, and a
+pass says how many releases were judged on age. It runs only on Renovate's `renovate/lock-file-maintenance` branch,
+since an update that raises a range on purpose, such as a security fix, is meant to take a young release.
 
 The script is `updates/fresh-release-guard-cli.js`, read from karkhana's main. An npm project calls it as a job in its
 CI and adds it to the alarm's `needs`:

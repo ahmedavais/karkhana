@@ -94,8 +94,27 @@ test('a refresh of releases old enough passes, asking the registry only about wh
   const run = await guard(folder, registryRun.url, ['package-lock.json']);
 
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /All 1 releases this refresh newly locks are at least 14 days old/);
+  assert.match(run.stdout, /1 of 1 releases this refresh newly locks were judged on age, and all are at least 14 days old/);
   assert.deepEqual(registryRun.asked, ['vite']);
+});
+
+test('a young release a range excuses passes, named as excused rather than old enough', async (context) => {
+  const { folder, commit, branch } = repository(context);
+  commit({ 'package.json': '{}', 'package-lock.json': lockWithVite('6.2.5') });
+  branch();
+  const excusingLock = JSON.parse(lockWithVite('6.2.6'));
+  excusingLock.packages[''].dependencies.vite = '^6.2.6';
+  commit({ 'package-lock.json': JSON.stringify(excusingLock) });
+  const { url } = await registry(context, { vite: { '6.2.6': '2026-12-11T00:00:00Z' } });
+
+  const run = await guard(folder, url, ['package-lock.json']);
+
+  assert.equal(run.status, 0);
+  assert.match(
+    run.stdout,
+    /::notice file=package-lock\.json::vite 6\.2\.6, released on 2026-12-11T00:00:00Z, is excused: a range in the project's manifests or a package locked before the refresh starts at it/,
+  );
+  assert.match(run.stdout, /0 of 1 releases this refresh newly locks were judged on age, and all are at least 14 days old/);
 });
 
 test('a release the registry has no date for fails, so a person looks', async (context) => {
@@ -160,7 +179,7 @@ test('a base lock file larger than a mebibyte is read whole', async (context) =>
   const run = await guard(folder, url, ['package-lock.json']);
 
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /All 1 releases this refresh newly locks are at least 14 days old/);
+  assert.match(run.stdout, /1 of 1 releases this refresh newly locks were judged on age, and all are at least 14 days old/);
 });
 
 test('a lock file the pull request deletes passes', async (context) => {

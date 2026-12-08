@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { freshReleases, newlyLockedReleases } from './fresh-release-guard.js';
+import { judgedReleases, newlyLockedReleases } from './fresh-release-guard.js';
 
 const registry = process.env.NPM_REGISTRY ?? 'https://registry.npmjs.org';
 const NO_LOCK = { packages: {} };
@@ -44,18 +44,27 @@ async function releaseDatesFor(releases) {
   );
 }
 
-async function checkLockFile(path, refreshedAt) {
-  if (!existsSync(path)) return { checked: 0, fresh: [] };
+async function judgeLockFile(path, refreshedAt) {
+  if (!existsSync(path)) return { tooYoung: [], excused: [], oldEnough: [] };
   const locks = { baseLock: baseLock(path), headLock: JSON.parse(readFileSync(path, 'utf8')) };
-  const releases = newlyLockedReleases(locks.baseLock, locks.headLock);
-  const releaseDates = await releaseDatesFor(releases);
-  const fresh = freshReleases(locks, releaseDates, refreshedAt).map((release) => ({ path, ...release }));
-  return { checked: releases.length, fresh };
+  const releaseDates = await releaseDatesFor(newlyLockedReleases(locks.baseLock, locks.headLock));
+  const judged = judgedReleases(locks, releaseDates, refreshedAt);
+  const inThisFile = (releases) => releases.map((release) => ({ path, ...release }));
+  return {
+    tooYoung: inThisFile(judged.tooYoung),
+    excused: inThisFile(judged.excused),
+    oldEnough: inThisFile(judged.oldEnough),
+  };
 }
 
-function describe({ name, version, releasedAt }) {
+function describeTooYoung({ name, version, releasedAt }) {
   if (!releasedAt) return `${name} ${version} has no release date on the registry`;
   return `${name} ${version} was released on ${releasedAt}, less than 14 days before this refresh`;
+}
+
+function describeExcused({ name, version, releasedAt }) {
+  const range = "a range in the project's manifests or a package locked before the refresh starts at it";
+  return `${name} ${version}, released on ${releasedAt ?? 'an unknown date'}, is excused: ${range}`;
 }
 
 async function main() {
@@ -65,18 +74,20 @@ async function main() {
   }
   const refreshedAt = new Date(gitOutput('log', '-1', '--format=%cI', 'HEAD').trim());
   const isLockFile = (path) => path.split('/').at(-1) === 'package-lock.json';
-  const lockFiles = process.env.CHANGED_FILES.split('\n').filter(isLockFile);
-  let checked = 0;
-  const fresh = [];
-  for (const path of lockFiles) {
-    const result = await checkLockFile(path, refreshedAt);
-    checked += result.checked;
-    fresh.push(...result.fresh);
+  const judged = { tooYoung: [], excused: [], oldEnough: [] };
+  for (const path of process.env.CHANGED_FILES.split('\n').filter(isLockFile)) {
+    const inFile = await judgeLockFile(path, refreshedAt);
+    for (const judgement of Object.keys(judged)) judged[judgement].push(...inFile[judgement]);
   }
 
-  for (const release of fresh) console.log(`::error file=${release.path}::${describe(release)}`);
-  if (fresh.length === 0) console.log(`All ${checked} releases this refresh newly locks are at least 14 days old`);
-  return fresh.length > 0 ? 1 : 0;
+  for (const release of judged.excused) console.log(`::notice file=${release.path}::${describeExcused(release)}`);
+  for (const release of judged.tooYoung) console.log(`::error file=${release.path}::${describeTooYoung(release)}`);
+  if (judged.tooYoung.length > 0) return 1;
+  const total = judged.excused.length + judged.oldEnough.length;
+  console.log(
+    `${judged.oldEnough.length} of ${total} releases this refresh newly locks were judged on age, and all are at least 14 days old`,
+  );
+  return 0;
 }
 
 try {

@@ -52,11 +52,18 @@ function isRequiredByATrustedRange(locks, { name, version }) {
   return rangesTrustedFor(locks, name).some((range) => startsAt(range, version));
 }
 
-export function freshReleases(locks, releaseDates, refreshedAt) {
-  return newlyLockedReleases(locks.baseLock, locks.headLock)
-    .filter((release) => !isRequiredByATrustedRange(locks, release))
-    .map(({ name, version }) => ({ name, version, releasedAt: releaseDates[`${name}@${version}`] }))
-    .filter(({ releasedAt }) => !isOldEnough(releasedAt, refreshedAt));
+function judgementOf(locks, release, refreshedAt) {
+  if (isRequiredByATrustedRange(locks, release)) return 'excused';
+  return isOldEnough(release.releasedAt, refreshedAt) ? 'oldEnough' : 'tooYoung';
+}
+
+export function judgedReleases(locks, releaseDates, refreshedAt) {
+  const judged = { tooYoung: [], excused: [], oldEnough: [] };
+  for (const { name, version } of newlyLockedReleases(locks.baseLock, locks.headLock)) {
+    const release = { name, version, releasedAt: releaseDates[`${name}@${version}`] };
+    judged[judgementOf(locks, release, refreshedAt)].push(release);
+  }
+  return judged;
 }
 
 function registryReleases(lock) {

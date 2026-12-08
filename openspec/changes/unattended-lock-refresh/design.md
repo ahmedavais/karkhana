@@ -81,8 +81,9 @@ Decided while building it, on 2026-12-08:
   needs the registry's version list for every package, and a false alarm only means Ahmed merges by hand
 - Every locked package counts as a registry release, with or without a `resolved` address, except git dependencies,
   `file:` packages and linked workspace folders. Counting only `.tgz` addresses let a lock file written under npm's
-  `omit-lockfile-registry-resolved` pass unchecked (the review on karkhana#97). The pass message says how many
-  releases it checked, so a run that checked nothing shows it
+  `omit-lockfile-registry-resolved` pass unchecked (the review on karkhana#97). The pass message says how many releases
+  it judged on age, and names each excused release in its own notice with its release date, so neither a run that
+  checked nothing nor a young release a range excused reads as old enough (the fourth review round on karkhana#97)
 - The age is measured from the refresh's own head commit, not the merge commit GitHub builds, whose date is when the
   check ran. The workflow checks out the head and compares with its merge base, so a rerun gives the same answer and a
   base branch that moved on doesn't count its releases as the refresh's

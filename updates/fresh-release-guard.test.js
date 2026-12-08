@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { freshReleases, newlyLockedReleases } from './fresh-release-guard.js';
+import { judgedReleases, newlyLockedReleases } from './fresh-release-guard.js';
 
 const REFRESHED_AT = new Date('2026-12-14T09:00:00Z');
 const THREE_DAYS_OLD = '2026-12-11T00:00:00Z';
@@ -20,7 +20,7 @@ function registryPackage(name, version, dependencies) {
 }
 
 function freshIn(baseLock, headLock, releaseDates) {
-  return freshReleases({ baseLock, headLock }, releaseDates, REFRESHED_AT);
+  return judgedReleases({ baseLock, headLock }, releaseDates, REFRESHED_AT).tooYoung;
 }
 
 const astroBefore = (dependencies) => registryPackage('astro', '5.3.1', dependencies);
@@ -71,6 +71,22 @@ test("a version the range of a package locked before the refresh starts at is no
   const headLock = lock({ ...astroBefore({ vite: '~6.2.6' }), ...registryPackage('vite', '6.2.6') });
 
   assert.deepEqual(freshIn(baseLock, headLock, { 'vite@6.2.6': THREE_DAYS_OLD }), []);
+});
+
+test('the judgement keeps excused releases apart from those old enough', () => {
+  const baseLock = lock({ ...astroBefore({ vite: '~6.2.6' }) });
+  const headLock = lock({
+    ...astroBefore({ vite: '~6.2.6' }),
+    ...registryPackage('vite', '6.2.6'),
+    ...registryPackage('rollup', '4.30.0'),
+  });
+  const releaseDates = { 'vite@6.2.6': THREE_DAYS_OLD, 'rollup@4.30.0': '2026-11-01T00:00:00Z' };
+
+  assert.deepEqual(judgedReleases({ baseLock, headLock }, releaseDates, REFRESHED_AT), {
+    tooYoung: [],
+    excused: [{ name: 'vite', version: '6.2.6', releasedAt: THREE_DAYS_OLD }],
+    oldEnough: [{ name: 'rollup', version: '4.30.0', releasedAt: '2026-11-01T00:00:00Z' }],
+  });
 });
 
 test('two fresh releases that pin each other do not excuse each other', () => {

@@ -1,34 +1,15 @@
 import assert from 'node:assert/strict';
-import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { gitRepository } from '../test-support/git-repository.js';
 import { fileURLToPath } from 'node:url';
 
 const CLI = fileURLToPath(new URL('./downgrade-guard-cli.js', import.meta.url));
 
 function lockWith(version) {
   return JSON.stringify({ packages: { '': { dependencies: { astro: '^7.4.0' } }, 'node_modules/astro': { version } } });
-}
-
-function repository(context) {
-  const folder = mkdtempSync(join(tmpdir(), 'downgrade-guard-'));
-  context.after(() => rmSync(folder, { recursive: true, force: true }));
-  const withoutPersonalConfig = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' };
-  const git = (...args) => execFileSync('git', args, { cwd: folder, env: withoutPersonalConfig });
-  git('init', '--quiet', '--initial-branch=main');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
-  const commit = (files) => {
-    for (const [path, content] of Object.entries(files)) {
-      mkdirSync(dirname(join(folder, path)), { recursive: true });
-      writeFileSync(join(folder, path), content);
-    }
-    git('add', '.');
-    git('commit', '--quiet', '--message', 'change');
-  };
-  return { folder, commit, branch: () => git('switch', '--quiet', '--create', 'update') };
 }
 
 function guard(folder, changedFiles, baseRef = 'main') {
@@ -40,7 +21,7 @@ function guard(folder, changedFiles, baseRef = 'main') {
 }
 
 test('an update that lowers a direct dependency fails naming it and both versions', (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context);
   commit({ 'package-lock.json': lockWith('7.4.7') });
   branch();
   commit({ 'package-lock.json': lockWith('7.4.5') });
@@ -52,7 +33,7 @@ test('an update that lowers a direct dependency fails naming it and both version
 });
 
 test('an update that only raises versions passes, whatever else it changes', (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context);
   commit({ 'package.json': '{}', 'package-lock.json': lockWith('7.4.5') });
   branch();
   commit({ 'package.json': '{"private":true}', 'package-lock.json': lockWith('7.4.7') });
@@ -64,7 +45,7 @@ test('an update that only raises versions passes, whatever else it changes', (co
 });
 
 test('a lock file the base branch does not have passes', (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context);
   commit({ 'README.md': 'project' });
   branch();
   commit({ 'site/package-lock.json': lockWith('7.4.5') });
@@ -75,7 +56,7 @@ test('a lock file the base branch does not have passes', (context) => {
 });
 
 test('a lock file the pull request deletes passes', (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context);
   commit({ 'README.md': 'project', 'site/package-lock.json': lockWith('7.4.7') });
   branch();
   rmSync(join(folder, 'site'), { recursive: true });
@@ -87,7 +68,7 @@ test('a lock file the pull request deletes passes', (context) => {
 });
 
 test('a base branch that does not exist fails rather than passing unchecked', (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context);
   commit({ 'package-lock.json': lockWith('7.4.7') });
   branch();
   commit({ 'package-lock.json': lockWith('7.4.5') });

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { gitRepository } from '../test-support/git-repository.js';
 import { fileURLToPath } from 'node:url';
 
 const CLI = fileURLToPath(new URL('./fresh-release-guard-cli.js', import.meta.url));
@@ -18,25 +18,6 @@ function lockWithVite(version) {
       'node_modules/vite': { version, resolved: `https://registry.npmjs.org/vite/-/vite-${version}.tgz` },
     },
   });
-}
-
-function repository(context) {
-  const folder = mkdtempSync(join(tmpdir(), 'fresh-release-guard-'));
-  context.after(() => rmSync(folder, { recursive: true, force: true }));
-  const withoutPersonalConfig = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_COMMITTER_DATE: REFRESHED_AT };
-  const git = (...args) => execFileSync('git', args, { cwd: folder, env: withoutPersonalConfig });
-  git('init', '--quiet', '--initial-branch=main');
-  git('config', 'user.email', 'test@example.com');
-  git('config', 'user.name', 'Test');
-  const commit = (files) => {
-    for (const [path, content] of Object.entries(files)) {
-      mkdirSync(dirname(join(folder, path)), { recursive: true });
-      writeFileSync(join(folder, path), content);
-    }
-    git('add', '.');
-    git('commit', '--quiet', '--message', 'change');
-  };
-  return { folder, commit, branch: () => git('switch', '--quiet', '--create', 'update') };
 }
 
 async function registry(context, releaseDates) {
@@ -69,7 +50,7 @@ function guard(folder, registryUrl, changedFiles, baseRef = 'main') {
 }
 
 test('a refresh that locks a release younger than 14 days fails naming it and its release date', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'package-lock.json': lockWithVite('6.2.5') });
   branch();
   commit({ 'package-lock.json': lockWithVite('6.2.6') });
@@ -85,7 +66,7 @@ test('a refresh that locks a release younger than 14 days fails naming it and it
 });
 
 test('a refresh of releases old enough passes, asking the registry only about what it newly locks', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'package-lock.json': lockWithVite('6.2.5') });
   branch();
   commit({ 'package-lock.json': lockWithVite('6.2.6') });
@@ -99,7 +80,7 @@ test('a refresh of releases old enough passes, asking the registry only about wh
 });
 
 test('a young release a range excuses passes, named as excused rather than old enough', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'package.json': '{}', 'package-lock.json': lockWithVite('6.2.5') });
   branch();
   const excusingLock = JSON.parse(lockWithVite('6.2.6'));
@@ -118,7 +99,7 @@ test('a young release a range excuses passes, named as excused rather than old e
 });
 
 test('a release the registry has no date for fails, so a person looks', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'package-lock.json': lockWithVite('6.2.5') });
   branch();
   commit({ 'package-lock.json': lockWithVite('6.2.6') });
@@ -131,7 +112,7 @@ test('a release the registry has no date for fails, so a person looks', async (c
 });
 
 test('a package the registry does not know fails rather than passing unchecked', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'package-lock.json': lockWithVite('6.2.5') });
   branch();
   commit({ 'package-lock.json': lockWithVite('6.2.6') });
@@ -144,7 +125,7 @@ test('a package the registry does not know fails rather than passing unchecked',
 });
 
 test("a lock file the base branch doesn't have counts every release as new", async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'README.md': 'project' });
   branch();
   commit({ 'site/package-lock.json': lockWithVite('6.2.6') });
@@ -160,7 +141,7 @@ test("a lock file the base branch doesn't have counts every release as new", asy
 });
 
 test('a base lock file larger than a mebibyte is read whole', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   const lockWithPadding = (version) => {
     const lockFile = JSON.parse(lockWithVite(version));
     for (let index = 0; index < 12000; index += 1) {
@@ -183,7 +164,7 @@ test('a base lock file larger than a mebibyte is read whole', async (context) =>
 });
 
 test('a lock file the pull request deletes passes', async (context) => {
-  const { folder, commit, branch } = repository(context);
+  const { folder, commit, branch } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'README.md': 'project', 'site/package-lock.json': lockWithVite('6.2.5') });
   branch();
   rmSync(join(folder, 'site'), { recursive: true });
@@ -196,7 +177,7 @@ test('a lock file the pull request deletes passes', async (context) => {
 });
 
 test('a base branch that does not exist fails rather than passing unchecked', async (context) => {
-  const { folder, commit } = repository(context);
+  const { folder, commit } = gitRepository(context, { committedAt: REFRESHED_AT });
   commit({ 'package-lock.json': lockWithVite('6.2.6') });
   const { url } = await registry(context, {});
 

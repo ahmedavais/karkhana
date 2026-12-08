@@ -39,10 +39,12 @@
 
 ## ahmedavais.com calls it
 
-- [ ] Do the same in ahmedavais.com: replace the three jobs, point the alarm at `site`, swap the required check and
+- [x] Do the same in ahmedavais.com: replace the three jobs, point the alarm at `site`, swap the required check and
   merge. Verify: the pull request's `site / verify` passes with a working preview; after the merge main deploys and
-  watch production passes
+  watch production passes. Result: ahmedavais.com#184, swapped and merged as 231267e on 2026-12-07; `site / deploy`
+  and watch production passed
 
 ## The factory map says so
 
-- [ ] Tick "Astro site pipeline" in dev-scripts' `factory.md` and note where it lives. Verify: `run-tests` passes
+- [x] Tick "Astro site pipeline" in dev-scripts' `factory.md` and note where it lives. Verify: `run-tests` passes.
+  Result: dev-scripts#44

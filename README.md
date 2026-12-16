@@ -186,6 +186,35 @@ Renovate edits its body right after every push, and Renovate reads a cancelled r
 an update would never merge itself. So an `edited` run gets a concurrency group of its own: it never cancels a run
 and nothing cancels it. A push still cancels the older push run.
 
+## Commit prefixes
+
+Fails a pull request whose title or any of its commits doesn't start with one of `feat`, `fix`, `clean`, `test`,
+`doc`, `content`, `ci` or `ai-tooling` followed by `: ` (`review/commit-subjects.js`), and a push to main that adds
+such a commit. The pull request title matters because a squash merge makes it the commit on main, out of reach of any
+local commit-msg hook. Merge commits are skipped, and Revert, `fixup!`, `squash!` and `amend!` subjects pass. It
+fails when it finds no subjects to check, and on a push it can't trace, such as a force push. Like the body check, it
+reads the title as it is when the job runs, not the copy in the event.
+
+```yaml
+name: Commit prefixes
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+jobs:
+  prefixes:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ahmedavais/karkhana/.github/workflows/commit-prefixes.yml@main
+```
+
+Require `prefixes / prefixes` in the project's ruleset for main. An `edited` run gets its own concurrency group, for
+the same reason as the body check's.
+
 ## Adopting review by risk
 
 A project that already calls the adversarial review takes on the rest in one pull request:

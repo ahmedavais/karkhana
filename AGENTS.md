@@ -45,6 +45,9 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - `review/pull-request-body.js` decides whether a pull request's body has Testing, Risk and How to revert sections
   with text; `.github/workflows/pull-request-body.yml` runs its CLI from karkhana's main checkout and skips bots. The
   body reaches the script through an environment variable, never a `${{ }}` in the shell
+- `review/commit-subjects.js` decides whether a pull request's title and commit subjects, or a push's commit subjects,
+  start with an allowed prefix; `.github/workflows/commit-prefixes.yml` runs its CLI from karkhana's main checkout.
+  Its prefix list copies the semantic-commits skill in dev-scripts, which CI can't read: change both together
 - `updates/stalled-update.js` decides which Renovate pull requests have stalled: open more than three days with
   nobody assigned. The stalled update alarm workflow runs its CLI from karkhana's main checkout, on a daily schedule
   in each project, so like the downgrade guard a change reaches callers only once merged

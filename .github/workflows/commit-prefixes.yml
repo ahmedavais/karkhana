@@ -1,0 +1,52 @@
+name: Commit prefixes
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prefixes:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: commit-prefixes-${{ github.event_name == 'push' && github.sha || github.event.action == 'edited' && github.run_id || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ahmedavais/karkhana
+          ref: main
+          path: .karkhana
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .karkhana/.nvmrc
+      - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          TITLE="$(gh pr view "$PR" --repo "$REPO" --json title --jq .title)"
+          { echo "$TITLE"; git log --no-merges --format=%s "$BASE..$HEAD"; } | node .karkhana/review/commit-subjects-cli.js
+      - if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if ! git cat-file -e "$BEFORE" 2>/dev/null; then
+            echo "::error::Can't tell which commits this push added: $BEFORE isn't in the branch's history, as after a force push. Check them by hand."
+            exit 1
+          fi
+          git log --no-merges --format=%s "$BEFORE..$AFTER" | node .karkhana/review/commit-subjects-cli.js

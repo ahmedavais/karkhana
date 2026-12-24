@@ -8,6 +8,7 @@ own sessions.
 ## What Changes
 
 - An open pull request for a major release takes newer versions only on Mondays, in every project
+- So does an open pull request for workflow tools, which also waits for Ahmed
 - Every other update keeps its timing: weekly groups, lock file refreshes, the config validator's minor and patch
   updates, and security fixes
 
@@ -17,7 +18,7 @@ own sessions.
 
 ### Modified Capabilities
 
-- `dependency-updates`: a waiting major release changes only on Mondays
+- `dependency-updates`: a waiting major release or workflow tools update changes only on Mondays
 
 ## Impact
 

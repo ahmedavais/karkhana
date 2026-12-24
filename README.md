@@ -51,8 +51,9 @@ which kind failed. Each one names its npm script, and the workflow's `name` beco
 ## Adversarial review
 
 Claude Code reviews a non-draft pull request from the project's own branches when it opens, becomes ready for
-review, or receives the `review-requested` label. A new push or reopening does not request another review, except a
-push to one of Renovate's pull requests: those merge themselves, so nobody is there to ask for one. Remove
+review, or receives the `review-requested` label. A new push or reopening does not request another review, except on
+Renovate's pull requests: those merge themselves, so nobody is there to ask for one. Don't add the label to one of
+them, since it cancels the push's review, and the cancelled run keeps Renovate from merging. On any other, remove
 and reapply the label to review the current head again. Create the label in the repository before using it.
 Claude assumes there is a real problem and looks for it. It posts inline comments and one summary comment that starts
 `Adversarial review:` with its count of findings, or `Adversarial review: No findings.` If no such comment appears
@@ -100,7 +101,7 @@ name: Adversarial review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review, labeled]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
 
 permissions:
   contents: read
@@ -111,7 +112,8 @@ jobs:
     if: >-
       github.event.pull_request.draft == false &&
       (github.event.action != 'labeled' || github.event.label.name == 'review-requested') &&
-      (github.event.action != 'synchronize' || github.event.pull_request.user.login == 'renovate[bot]')
+      ((github.event.action != 'synchronize' && github.event.action != 'reopened') ||
+       github.event.pull_request.user.login == 'renovate[bot]')
     uses: ahmedavais/karkhana/.github/workflows/adversarial-review.yml@main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

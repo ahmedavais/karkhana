@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - run: npx --yes --package renovate@44.264.1 renovate-config-validator --strict default.json renovate.json
+      - run: npx --yes --package renovate@45.25.3 renovate-config-validator --strict default.json renovate.json
 
   failed-update-alarm:
     needs: [lint-workflows, test, risk-tier, downgrade-guard, validate-renovate]

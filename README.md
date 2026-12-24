@@ -349,8 +349,10 @@ update:
 - A major release, or an update whose checks fail, stays open and is assigned to Ahmed, so GitHub notifies him. So is
   an update still open and unassigned three days after it opened. Nothing else asks for attention, and no issue lists
   pending updates
-- A major release that waits takes newer versions only on Mondays (`updateNotScheduled`). Without that, Renovate pushes
-  to it whenever another release turns 14 days old, and in karkhana each push runs both Opus review passes again
+- A major release or a workflow tools update that waits takes newer versions only on Mondays (`updateNotScheduled`).
+  Without that, Renovate pushes to it whenever another release turns 14 days old, and in karkhana each push runs both
+  Opus review passes again. An update that merges itself keeps `updateNotScheduled` on, since Renovate would otherwise
+  merge it only on Mondays
 - Tool versions pinned inside workflow commands (`npx --yes <tool>@<version>`, `docker run <image>:<version>`) are
   proposed in a pull request of their own that never merges itself: every project runs these workflows at `@main`.
   The exception is the Renovate config validator in karkhana's CI, which runs with read-only access and no secrets:

@@ -27,11 +27,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .karkhana/.nvmrc
-      - run: |
+      - name: Body has Testing, Risk and How to revert
+        run: |
           PR_BODY="$(gh pr view "$PR" --repo "$REPO" --json body --jq .body)"
           export PR_BODY
           node .karkhana/review/pull-request-body-cli.js
-      - if: ${{ !cancelled() }}
+      - name: Title starts with a commit prefix
+        if: ${{ !cancelled() }}
         run: |
           PR_TITLE="$(gh pr view "$PR" --repo "$REPO" --json title --jq .title)"
           export PR_TITLE

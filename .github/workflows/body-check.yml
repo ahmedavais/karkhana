@@ -9,4 +9,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: ahmedavais/karkhana/.github/workflows/pull-request-body.yml@main
+    uses: ./.github/workflows/pull-request-body.yml

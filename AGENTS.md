@@ -46,6 +46,10 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
 - `review/pull-request-body.js` decides whether a pull request's body has Testing, Risk and How to revert sections
   with text; `.github/workflows/pull-request-body.yml` runs its CLI from karkhana's main checkout and skips bots. The
   body reaches the script through an environment variable, never a `${{ }}` in the shell
+- `review/pull-request-title.js` decides whether a pull request's title starts with a commit prefix, and holds the
+  list. It is the list Ahmed's local commit hook enforces, so a prefix added in one place is added in the other. The
+  same job runs its CLI as a second step, so the check projects already require covers it; renaming the job
+  `sections` would break every caller's ruleset
 - `updates/stalled-update.js` decides which Renovate pull requests have stalled: open more than three days with
   nobody assigned. The stalled update alarm workflow runs its CLI from karkhana's main checkout, on a daily schedule
   in each project, so like the downgrade guard a change reaches callers only once merged

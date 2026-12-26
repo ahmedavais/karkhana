@@ -124,6 +124,27 @@ the check without cancelling a run for a pushed commit.
 - **WHEN** the author adds the missing section by editing the body
 - **THEN** the check runs again and passes, and no run on the head commit ends cancelled
 
+### Requirement: A pull request's title starts with a commit prefix
+A pull request opened by a person or an agent SHALL fail the same check unless its title starts with one of the commit
+prefixes, a colon, a space and text. A title that starts `Revert "` SHALL pass. Pull requests opened by bots SHALL
+pass without checking. A missing body section and a bad title SHALL both be named in one run.
+
+#### Scenario: A title without a prefix
+- **WHEN** an agent opens a pull request titled "Share the site pipeline"
+- **THEN** the check fails and lists the prefixes
+
+#### Scenario: A prefix that isn't on the list
+- **WHEN** an agent opens a pull request titled "chore: Tidy the workflows"
+- **THEN** the check fails
+
+#### Scenario: A title fixed by editing
+- **WHEN** the author edits the title to "ci: Share the site pipeline"
+- **THEN** the check runs again and passes
+
+#### Scenario: A revert
+- **WHEN** `gh pr revert` opens a pull request titled `Revert "ci: Share the site pipeline"`
+- **THEN** the title passes
+
 ### Requirement: karkhana reviews its own pull requests when they are ready or asked for
 A pull request to karkhana from one of its own branches SHALL be reviewed when it opens, is reopened, becomes ready
 for review, gets a push, or gets the `review-requested` label, as long as it is not a draft. A draft, any other label,

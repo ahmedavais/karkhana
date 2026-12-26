@@ -13,6 +13,11 @@ jobs:
     concurrency:
       group: pull-request-body-${{ github.event.action == 'edited' && github.run_id || github.ref }}
       cancel-in-progress: ${{ github.event.action != 'edited' }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,12 +27,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .karkhana/.nvmrc
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
-        run: |
+      - run: |
           PR_BODY="$(gh pr view "$PR" --repo "$REPO" --json body --jq .body)"
           export PR_BODY
           node .karkhana/review/pull-request-body-cli.js
+      - if: ${{ !cancelled() }}
+        run: |
+          PR_TITLE="$(gh pr view "$PR" --repo "$REPO" --json title --jq .title)"
+          export PR_TITLE
+          node .karkhana/review/pull-request-title-cli.js

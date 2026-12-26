@@ -169,7 +169,13 @@ revert is `gh pr revert <number>`, which opens a pull request undoing a merged o
 when the job runs, not the copy in the event: a push's run can start after a later edit, and the event's copy would
 fail it on a body that's already fixed.
 
-A project calls it from a workflow of its own, since its CI doesn't run when a body is edited:
+The same job fails a pull request whose title doesn't start with a commit prefix: `feat`, `fix`, `clean`, `test`,
+`doc`, `content`, `ci` or `ai-tooling`, then a colon, a space and text (`review/pull-request-title.js`). A squash
+merge of several commits makes the title the commit on main, where no local commit hook has seen it. A title
+`gh pr revert` writes, starting `Revert "`, passes, and so does a bot's. Both steps run, so one failed run names
+everything to fix.
+
+A project calls it from a workflow of its own, since its CI doesn't run when a body or title is edited:
 
 ```yaml
 name: Pull request body

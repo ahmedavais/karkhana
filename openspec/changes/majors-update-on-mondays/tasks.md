@@ -14,7 +14,9 @@
   pushes from the merge until Monday 2026-12-28, though 29 newer releases turned 14 days old in between, then three
   that Monday, each to a newer version, and none on Tuesday. streamdeck-ahmed-toolkit#45, a weekly group whose checks
   finished on Monday, merged itself on Tuesday. streamdeck-ahmed-toolkit#48, a lock file refresh whose checks finished
-  on Tuesday, did too. The week ends on 2026-12-30, and no weekly group's checks have finished after Monday yet
+  on Tuesday, did too. The week ends on 2026-12-30, and no weekly group's checks have finished after Monday yet. #103
+  matches the workflow tools rule as well as the majors rule, so it shows the two together hold and can't prove either
+  alone. That takes a major that isn't a workflow tool
 
 ## Workflow tools change only on Mondays
 

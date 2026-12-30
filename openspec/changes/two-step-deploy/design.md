@@ -19,6 +19,8 @@ deploy the existing pages with both releases' files, then change the pages in a 
 - Keep the new release before deploying its pages. If a run is cancelled in between, the next one starts from pages
   whose files are already live. The other order could leave an older release kept, and the next deploy would put its
   pages back for a few minutes
+- With no release to go from, keep the new one only after it deploys, since its files were never sent ahead. A failed or
+  cancelled first deploy then leaves nothing kept, and the next deploy is a single step again
 - 30 days of keeping, not 90. Only the newest is used, Renovate normally causes a deploy each week, and artifacts count
   toward a private repository's storage limit
 - Wait for 12 good rounds in a row, 10 seconds apart. The one gap measured was under about two minutes. One missing

@@ -12,7 +12,8 @@
 - [x] Wire the steps into the deploy job. Verify: a rehearsal runs the job's own steps on two real releases against a
   local site that spreads each deploy slowly. Result: the single step missed a file on 380 of 476 visits and the two
   steps on 0 of 1,198
-- [ ] Check the workflow with actionlint. Verify: `lint-workflows` passes on the pull request
+- [x] Check the workflow with actionlint. Verify: `lint-workflows` passes on the pull request. Result: passed on
+  karkhana#117
 - [x] Update `README.md` and `AGENTS.md`
 - [ ] Merge. Verify: each site's next deploy keeps a `live-release` artifact
 - [ ] Watch the first deploy that changes files after that. Verify: its log shows both deploys and the wait, and the

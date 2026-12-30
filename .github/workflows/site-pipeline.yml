@@ -133,7 +133,8 @@ jobs:
       - name: Wait until the new files have spread
         if: steps.added.outputs.files
         run: node .karkhana/deploy/wait-until-spread-cli.js dist .release/added
-      - name: Keep this release for the next deploy
+      - name: Keep this release, whose files are already live
+        if: steps.live.outputs.artifact
         uses: actions/upload-artifact@v7
         with:
           name: live-release
@@ -150,3 +151,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Keep a first release now that it is live
+        if: ${{ !steps.live.outputs.artifact }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-release
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

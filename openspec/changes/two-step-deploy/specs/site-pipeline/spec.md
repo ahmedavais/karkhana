@@ -38,6 +38,10 @@ those files added, and SHALL deploy the new pages only after the site has served
 - **WHEN** no build from the site's own main has been kept, or the last one has expired
 - **THEN** the new build deploys in a single step
 
+#### Scenario: A first deploy fails
+- **WHEN** a build with no release to go from fails to deploy, or its run is cancelled before it does
+- **THEN** that build is not kept, and the next one deploys in a single step
+
 ### Requirement: A page already open keeps its files
 Each release SHALL include the previous release's files under `_astro/`, when that release has been kept.
 

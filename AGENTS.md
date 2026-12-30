@@ -60,8 +60,9 @@ Shared GitHub workflows for Ahmed's projects. See `README.md` for what each one 
   renaming its jobs or the caller's `site` job breaks every caller's ruleset
 - `deploy/` holds the two-step deploy's decisions, run by the site pipeline from karkhana's main checkout:
   `live-release.js` picks the release to go from, `page-files.js` adds one release's `_astro/` files to another, and
-  `spreading.js` decides when new files have spread. The new release is kept as `live-release` before its pages deploy,
-  so a run cancelled in between leaves a kept release whose files are already live. A reusable workflow can't ask for a
+  `spreading.js` decides when new files have spread. After a first step, the new release is kept as
+  `live-release` before its pages deploy, so a run cancelled in between leaves a kept release whose files are already
+  live. With no release to go from, it is kept only after it deploys. A reusable workflow can't ask for a
   permission its caller doesn't grant, so grant a new one in every caller before asking for it here
 - `test-support/folder.js` builds a throwaway folder of files for tests that need no git
 - `default.json` is the Renovate preset every project follows from main, like the workflows. `validate-renovate` checks

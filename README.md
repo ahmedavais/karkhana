@@ -273,10 +273,11 @@ live pages + live files ──▶ live pages + both ──▶ new pages + both
 - The second step keeps the previous release's files, so a page already open in someone's browser still finds its own.
   Files from the release before that are gone
 - A deploy that adds no files skips the first step and the wait
-- Each deploy keeps its build as the `live-release` artifact for 30 days. With none to go from, such as a site's first
-  deploy or one after 30 quiet days, it deploys in a single step
-- The kept build is taken to be what's live. After a rollback made in Cloudflare, the next deploy's first step puts
-  the rolled-back pages up again until the second step replaces them, so roll back with a revert commit instead
+- Each deploy keeps its build as the `live-release` artifact for 30 days, and tags its Cloudflare version with the run
+  that built it. The next deploy asks Cloudflare which version is live and goes from that run's build, so a deploy that
+  failed or a rollback made in Cloudflare doesn't mislead it
+- When the live version has no kept build, such as before a site's first tagged deploy or after 30 quiet days, it
+  deploys in a single step. It does the same, with a warning, when Cloudflare doesn't say what is live
 
 The wait runs from one place, so it can't prove that every location has the files. It makes a missing file unlikely,
 not impossible.

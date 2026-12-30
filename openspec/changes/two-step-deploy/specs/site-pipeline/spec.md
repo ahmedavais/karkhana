@@ -34,13 +34,25 @@ those files added, and SHALL deploy the new pages only after the site has served
 - **WHEN** a build adds no file under `_astro/`
 - **THEN** it deploys in a single step with no wait
 
-#### Scenario: No release to go from
-- **WHEN** no build from the site's own main has been kept, or the last one has expired
+#### Scenario: No kept build of what is live
+- **WHEN** the live version names no run, or that run's build was never kept or has expired
 - **THEN** the new build deploys in a single step
 
-#### Scenario: A first deploy fails
-- **WHEN** a build with no release to go from fails to deploy, or its run is cancelled before it does
-- **THEN** that build is not kept, and the next one deploys in a single step
+#### Scenario: Cloudflare doesn't say what is live
+- **WHEN** asking Cloudflare for the live version fails
+- **THEN** the new build deploys in a single step and the run shows a warning
+
+### Requirement: Deploy starts from what is live
+The pipeline SHALL ask Cloudflare which version is live and SHALL start from the build of the run that version is tagged
+with. It SHALL only use a build kept by the site's own main.
+
+#### Scenario: The last deploy failed after its first step
+- **WHEN** a deploy put its files beside the live pages and then failed to deploy its own pages
+- **THEN** a rerun or the next push starts again from the pages that are live, and keeps their files
+
+#### Scenario: A rollback made in Cloudflare
+- **WHEN** someone rolls the site back to an earlier release in Cloudflare whose build is still kept
+- **THEN** the next deploy starts from that earlier release
 
 ### Requirement: A page already open keeps its files
 Each release SHALL include the previous release's files under `_astro/`, when that release has been kept.

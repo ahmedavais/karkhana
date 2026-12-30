@@ -10,31 +10,33 @@ import { folderWith } from '../test-support/folder.js';
 
 const cli = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));
 
+function findLiveRelease(context, version, artifacts) {
+  const folder = folderWith(context, { output: '', version: JSON.stringify(version), artifacts: JSON.stringify(artifacts) });
+  const env = { ...process.env, GITHUB_OUTPUT: join(folder, 'output') };
+  const run = spawnSync(process.execPath, [cli('live-release-cli.js'), join(folder, 'version'), join(folder, 'artifacts')], { encoding: 'utf8', env });
+  return { status: run.status, said: run.stdout, output: readFileSync(join(folder, 'output'), 'utf8') };
+}
+
 test('the live release is handed to the next steps', (context) => {
-  const folder = folderWith(context, { output: '' });
   const workflowRun = { id: 100, head_branch: 'main', repository_id: 1, head_repository_id: 1 };
-  const input = JSON.stringify({ artifacts: [{ id: 10, expired: false, created_at: '2026-12-30T19:00:00Z', workflow_run: workflowRun }] });
+  const version = { annotations: { 'workers/tag': '100' } };
 
-  const run = spawnSync(process.execPath, [cli('live-release-cli.js')], { input, encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: join(folder, 'output') } });
+  const { status, output } = findLiveRelease(context, version, { artifacts: [{ id: 10, expired: false, workflow_run: workflowRun }] });
 
-  assert.equal(run.status, 0);
-  assert.equal(readFileSync(join(folder, 'output'), 'utf8'), 'artifact=10\nrun=100\n');
+  assert.equal(status, 0);
+  assert.equal(output, 'artifact=10\nrun=100\n');
 });
 
-test('without a live release the next steps get nothing, and the log says why', (context) => {
-  const folder = folderWith(context, { output: '' });
+test('without a kept build of what is live the next steps get nothing, and the log says why', (context) => {
+  const { status, said, output } = findLiveRelease(context, {}, { artifacts: [] });
 
-  const run = spawnSync(process.execPath, [cli('live-release-cli.js')], { input: '{"artifacts":[]}', encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: join(folder, 'output') } });
-
-  assert.equal(run.status, 0);
-  assert.equal(readFileSync(join(folder, 'output'), 'utf8'), '');
-  assert.match(run.stdout, /No kept release/);
+  assert.equal(status, 0);
+  assert.equal(output, '');
+  assert.match(said, /No kept build of what is live/);
 });
 
-test('an answer that is not a list of releases fails instead of passing as none', () => {
-  const run = spawnSync(process.execPath, [cli('live-release-cli.js')], { input: '{"message":"Not Found"}', encoding: 'utf8' });
-
-  assert.notEqual(run.status, 0);
+test('an answer that is not a list of builds fails instead of passing as none', (context) => {
+  assert.notEqual(findLiveRelease(context, {}, { message: 'Not Found' }).status, 0);
 });
 
 test('added files are printed one a line, and nothing else is', (context) => {

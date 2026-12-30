@@ -11,7 +11,8 @@ the opposite problem: its files are gone.
 - Deploy first puts the new files beside the live pages, waits until the site keeps serving them, then deploys the new
   pages
 - Each release keeps the previous release's files, so pages already open keep working
-- Each deploy keeps its build for the next one to go from
+- Each deploy keeps its build and tags its Cloudflare version with the run that built it, so the next one can find what
+  is live
 - **BREAKING**: a calling site grants the pipeline `actions: read`
 
 ## Capabilities

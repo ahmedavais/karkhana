@@ -141,7 +141,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
-          retention-days: 90
+          retention-days: 30
       - name: Keep the live files for pages already open
         if: steps.live.outputs.artifact
         run: node .karkhana/deploy/add-page-files-cli.js .release/live dist

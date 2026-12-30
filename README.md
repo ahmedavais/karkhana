@@ -242,6 +242,7 @@ concurrency:
 jobs:
   site:
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     uses: ahmedavais/karkhana/.github/workflows/site-pipeline.yml@main
@@ -249,6 +250,36 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
+
+The caller grants `actions: read` because deploy reads the previous release from an earlier run. Without it GitHub
+refuses to start the whole pipeline, pull requests included.
+
+### Deploying in two steps
+
+A new Cloudflare release reaches its locations one by one. In between, one location can serve a new page while another,
+still on the old release, answers "not found" for that page's scripts and styles. Deploy avoids it by sending the
+files first and the pages second:
+
+```
+live pages + live files ──▶ live pages + both ──▶ new pages + both
+                            wait until spread
+```
+
+- Files are what Astro builds into `_astro/`, whose names change with their content. Pages, redirects and everything
+  else only change in the second step
+- The wait asks the live site for every new file each 10 seconds, until 12 rounds in a row find them all. After 60
+  rounds without that, deploy fails and the live pages stay as they were. It reads the site's address from
+  `dist/sitemap-index.xml`, so a site needs a sitemap
+- The second step keeps the previous release's files, so a page already open in someone's browser still finds its own.
+  Files from the release before that are gone
+- A deploy that adds no files skips the first step and the wait
+- Each deploy keeps its build as the `live-release` artifact for 30 days. With none to go from, such as a site's first
+  deploy or one after 30 quiet days, it deploys in a single step
+- The kept build is taken to be what's live. After a rollback made in Cloudflare, the next deploy's first step puts
+  the rolled-back pages up again until the second step replaces them, so roll back with a revert commit instead
+
+The wait runs from one place, so it can't prove that every location has the files. It makes a missing file unlikely,
+not impossible.
 
 The project's `production` environment applies to the deploy job, and GitHub hands that job every secret stored in
 the environment, not only the two passed by name. Keep the `production` environment free of secrets; store them in

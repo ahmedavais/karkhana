@@ -28,7 +28,11 @@ those files added, and SHALL deploy the new pages only after the site has served
 
 #### Scenario: The files never settle
 - **WHEN** 60 rounds pass without 12 good ones in a row
-- **THEN** the `site / deploy` check fails and the live pages stay as they were
+- **THEN** the `site / deploy` check fails and the live pages stay up
+
+#### Scenario: The wrangler config changed too
+- **WHEN** a push changes the wrangler config and adds files under `_astro/`
+- **THEN** the new config goes live in the first step, with the live pages
 
 #### Scenario: A release with no new files
 - **WHEN** a build adds no file under `_astro/`

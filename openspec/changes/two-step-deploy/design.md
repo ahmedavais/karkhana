@@ -26,12 +26,16 @@ deploy the existing pages with both releases' files, then change the pages in a 
   toward a private repository's storage limit
 - Wait for 12 good rounds in a row, 10 seconds apart. The one gap measured was under about two minutes. One missing
   file starts the count again
-- When the files never settle, fail with the live pages untouched. The failed run on main is the alarm
+- When the files never settle, fail with the live pages still up. The failed run on main is the alarm
 - `actions: read` is granted by every caller first. A reusable workflow that asks for more than its caller grants
   doesn't start, which would stop pull request checks too
 
 ## Risks / Trade-offs
 
+- Both steps use the new commit's wrangler config, so a changed setting serves the old pages for a few minutes, or until
+  the next deploy when the files never settle. Accepted: the sites are only files and their config rarely changes.
+  Keeping each release's config with its build would add another thing to match up for a rare, short case. A site that
+  gains Worker code needs this decided again
 - The wait asks from one GitHub runner, so it can't see every location
 - A longer deploy is more often cancelled by the next push. At every point the live pages have their files
 - A page left open across two deploys that finish close together can still lose its files, since each release keeps only

@@ -265,10 +265,13 @@ live pages + live files ──▶ live pages + both ──▶ new pages + both
                             wait until spread
 ```
 
-- Files are what Astro builds into `_astro/`, whose names change with their content. Pages, redirects and everything
-  else only change in the second step
+- Files are what Astro builds into `_astro/`, whose names change with their content. Pages, redirects and every other
+  built file only change in the second step
+- The wrangler config comes from the new commit in both steps, so a changed setting goes live with the old pages first.
+  When a setting only suits the new pages, or the old pages need the old one, change it in a deploy of its own. The
+  two steps are for sites that are only files: a site with Worker code would run its new code against its old pages
 - The wait asks the live site for every new file each 10 seconds, until 12 rounds in a row find them all. After 60
-  rounds without that, deploy fails and the live pages stay as they were. It reads the site's address from
+  rounds without that, deploy fails and the live pages stay up, under the new config if it changed. It reads the site's address from
   `dist/sitemap-index.xml`, so a site needs a sitemap
 - The second step keeps the previous release's files, so a page already open in someone's browser still finds its own.
   Files from the release before that are gone

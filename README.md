@@ -242,6 +242,7 @@ concurrency:
 jobs:
   site:
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     uses: ahmedavais/karkhana/.github/workflows/site-pipeline.yml@main
@@ -249,6 +250,40 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
+
+The caller grants `actions: read` because deploy reads the previous release from an earlier run. Without it GitHub
+refuses to start the whole pipeline, pull requests included.
+
+### Deploying in two steps
+
+A new Cloudflare release reaches its locations one by one. In between, one location can serve a new page while another,
+still on the old release, answers "not found" for that page's scripts and styles. Deploy avoids it by sending the
+files first and the pages second:
+
+```
+live pages + live files ──▶ live pages + both ──▶ new pages + both
+                            wait until spread
+```
+
+- Files are what Astro builds into `_astro/`, whose names change with their content. Pages, redirects and every other
+  built file only change in the second step
+- The wrangler config comes from the new commit in both steps, so a changed setting goes live with the old pages first.
+  When a setting only suits the new pages, or the old pages need the old one, change it in a deploy of its own. The
+  two steps are for sites that are only files: a site with Worker code would run its new code against its old pages
+- The wait asks the live site for every new file each 10 seconds, until 12 rounds in a row find them all. After 60
+  rounds without that, deploy fails and the live pages stay up, under the new config if it changed. It reads the site's address from
+  `dist/sitemap-index.xml`, so a site needs a sitemap
+- The second step keeps the previous release's files, so a page already open in someone's browser still finds its own.
+  Files from the release before that are gone
+- A deploy that adds no files skips the first step and the wait
+- Each deploy keeps its build as the `live-release` artifact for 30 days, and tags its Cloudflare version with the run
+  that built it. The next deploy asks Cloudflare which version is live and goes from that run's build, so a deploy that
+  failed or a rollback made in Cloudflare doesn't mislead it
+- When the live version has no kept build, such as before a site's first tagged deploy or after 30 quiet days, it
+  deploys in a single step. It does the same, with a warning, when Cloudflare doesn't say what is live
+
+The wait runs from one place, so it can't prove that every location has the files. It makes a missing file unlikely,
+not impossible.
 
 The project's `production` environment applies to the deploy job, and GitHub hands that job every secret stored in
 the environment, not only the two passed by name. Keep the `production` environment free of secrets; store them in

@@ -79,8 +79,16 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ahmedavais/karkhana
+          ref: main
+          path: .karkhana
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -90,7 +98,55 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npx --no-install wrangler deploy
+      - name: Find the live release
+        id: live
+        shell: bash
+        run: gh api "repos/$REPOSITORY/actions/artifacts?name=live-release&per_page=100" | node .karkhana/deploy/live-release-cli.js
+        env:
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.live.outputs.artifact
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ steps.live.outputs.artifact }}
+          run-id: ${{ steps.live.outputs.run }}
+          github-token: ${{ github.token }}
+          path: .release/live
+      - name: Put the new files beside the live pages
+        id: added
+        if: steps.live.outputs.artifact
+        run: |
+          node .karkhana/deploy/add-page-files-cli.js dist .release/live > .release/added
+          cat .release/added
+          if [ -s .release/added ]; then echo "files=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Deploy the live pages with the new files
+        if: steps.added.outputs.files
+        run: |
+          mv dist .release/next
+          mv .release/live dist
+          npx --no-install wrangler deploy
+          mv dist .release/live
+          mv .release/next dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Wait until the new files have spread
+        if: steps.added.outputs.files
+        run: node .karkhana/deploy/wait-until-spread-cli.js dist .release/added
+      - name: Keep this release for the next deploy
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-release
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+      - name: Keep the live files for pages already open
+        if: steps.live.outputs.artifact
+        run: node .karkhana/deploy/add-page-files-cli.js .release/live dist
+      - name: Deploy the new pages
+        run: npx --no-install wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

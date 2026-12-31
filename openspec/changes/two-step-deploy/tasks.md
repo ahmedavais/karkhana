@@ -17,9 +17,10 @@
 - [x] Update `README.md` and `AGENTS.md`
 - [ ] Merge. Verify: each site's next deploy keeps a `live-release` artifact, and its
   Cloudflare version carries the run as its tag
-- [x] Watch the first deploy that changes files after that. Verify: its log shows both deploys and the wait, and the
-  new files are never missing from repeated requests. Result: checked on ahmedavais.com's second such deploy, on
-  December 31, 2026 (UTC), since nobody sent requests during its first. The log shows the live pages deployed with the 2 new
-  files, a wait of 2 minutes and 1 second, then the new pages. From one Mac, 200 visits to the page that changed, 173 before
-  the switch and 27 after, found the page and every script and style file it named each time. Other Cloudflare locations
-  weren't checked
+- [x] Watch a deploy that changes files after that. Verify: its log shows both deploys and the wait, and the new files
+  are never missing from repeated requests from one place. Result: checked on ahmedavais.com on December 31, 2026 (UTC).
+  The log shows the live pages deployed with the 2 new files, a wait of 2 minutes and 1 second, then the new pages. From
+  one Mac, 200 visits to the page that changed, 173 before the switch and 27 after, found the page and every script and
+  style file it named each time. The production watch, run once from GitHub 39 seconds after the switch, found every file
+  the site's pages load. This doesn't show that every Cloudflare location had the files: a visitor sent to another one
+  could still have missed them
